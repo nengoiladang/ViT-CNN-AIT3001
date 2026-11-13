@@ -1,0 +1,228 @@
+{
+  "schema_version": 1,
+  "dataset": "CIFAR-10",
+  "source_url": "https://cave.cs.toronto.edu/kriz/cifar.html",
+  "archive_md5": "c58f30108f718f92721af3b95e74349a",
+  "class_names": [
+    "airplane",
+    "automobile",
+    "bird",
+    "cat",
+    "deer",
+    "dog",
+    "frog",
+    "horse",
+    "ship",
+    "truck"
+  ],
+  "original_train_count": 50000,
+  "official_test_count": 10000,
+  "test_index_namespace": "test:00000 through test:09999 (official test split, kept separate)",
+  "split_config": {
+    "val_per_class": 500,
+    "split_seed": 42,
+    "data_seeds": [
+      0,
+      1,
+      2
+    ],
+    "fractions": [
+      0.1,
+      0.5,
+      1.0
+    ]
+  },
+  "fraction_denominator": 45000,
+  "index_namespace": "Original torchvision CIFAR10(train=True) indices, 0-based",
+  "files": {
+    "train_pool": {
+      "filename": "train_pool.npy",
+      "count": 45000,
+      "sha256": "d8bb1634daea375cdcb16d089411e7a71ec84b8be7325799d92c97ecf966c95b",
+      "per_class": {
+        "0": 4500,
+        "1": 4500,
+        "2": 4500,
+        "3": 4500,
+        "4": 4500,
+        "5": 4500,
+        "6": 4500,
+        "7": 4500,
+        "8": 4500,
+        "9": 4500
+      }
+    },
+    "validation": {
+      "filename": "validation.npy",
+      "count": 5000,
+      "sha256": "d4ade8ebd1b6a71dd13efd9e267d9f68afc0b4a6cc77507d837a9933e63f57f1",
+      "per_class": {
+        "0": 500,
+        "1": 500,
+        "2": 500,
+        "3": 500,
+        "4": 500,
+        "5": 500,
+        "6": 500,
+        "7": 500,
+        "8": 500,
+        "9": 500
+      }
+    },
+    "seed_0_p10": {
+      "filename": "seed_0_p10.npy",
+      "count": 4500,
+      "sha256": "4a3eeb8f045e43ae69a5532f57ead6e7180febbd42e4dd8b2bf7c6c8d0988b7f",
+      "per_class": {
+        "0": 450,
+        "1": 450,
+        "2": 450,
+        "3": 450,
+        "4": 450,
+        "5": 450,
+        "6": 450,
+        "7": 450,
+        "8": 450,
+        "9": 450
+      }
+    },
+    "seed_0_p50": {
+      "filename": "seed_0_p50.npy",
+      "count": 22500,
+      "sha256": "726c869e0ff14fc6df0c246a609e949d0390f7a23e24ef6b5a6526e23bfbe3e6",
+      "per_class": {
+        "0": 2250,
+        "1": 2250,
+        "2": 2250,
+        "3": 2250,
+        "4": 2250,
+        "5": 2250,
+        "6": 2250,
+        "7": 2250,
+        "8": 2250,
+        "9": 2250
+      }
+    },
+    "seed_0_p100": {
+      "filename": "seed_0_p100.npy",
+      "count": 45000,
+      "sha256": "d8bb1634daea375cdcb16d089411e7a71ec84b8be7325799d92c97ecf966c95b",
+      "per_class": {
+        "0": 4500,
+        "1": 4500,
+        "2": 4500,
+        "3": 4500,
+        "4": 4500,
+        "5": 4500,
+        "6": 4500,
+        "7": 4500,
+        "8": 4500,
+        "9": 4500
+      }
+    },
+    "seed_1_p10": {
+      "filename": "seed_1_p10.npy",
+      "count": 4500,
+      "sha256": "32bbffdaffed3bd0b1cc2ca6f36d7d83d60638ec3e649ea32187cd0e43ea54c1",
+      "per_class": {
+        "0": 450,
+        "1": 450,
+        "2": 450,
+        "3": 450,
+        "4": 450,
+        "5": 450,
+        "6": 450,
+        "7": 450,
+        "8": 450,
+        "9": 450
+      }
+    },
+    "seed_1_p50": {
+      "filename": "seed_1_p50.npy",
+      "count": 22500,
+      "sha256": "8dbfd1e90b4664afbd616387b5ad6c6244ac259663ff88a83571c4bfae710b86",
+      "per_class": {
+        "0": 2250,
+        "1": 2250,
+        "2": 2250,
+        "3": 2250,
+        "4": 2250,
+        "5": 2250,
+        "6": 2250,
+        "7": 2250,
+        "8": 2250,
+        "9": 2250
+      }
+    },
+    "seed_1_p100": {
+      "filename": "seed_1_p100.npy",
+      "count": 45000,
+      "sha256": "d8bb1634daea375cdcb16d089411e7a71ec84b8be7325799d92c97ecf966c95b",
+      "per_class": {
+        "0": 4500,
+        "1": 4500,
+        "2": 4500,
+        "3": 4500,
+        "4": 4500,
+        "5": 4500,
+        "6": 4500,
+        "7": 4500,
+        "8": 4500,
+        "9": 4500
+      }
+    },
+    "seed_2_p10": {
+      "filename": "seed_2_p10.npy",
+      "count": 4500,
+      "sha256": "a37963610d9a3e8dc477e5646aea75efdb7aae278500e5f34486fff870990a6b",
+      "per_class": {
+        "0": 450,
+        "1": 450,
+        "2": 450,
+        "3": 450,
+        "4": 450,
+        "5": 450,
+        "6": 450,
+        "7": 450,
+        "8": 450,
+        "9": 450
+      }
+    },
+    "seed_2_p50": {
+      "filename": "seed_2_p50.npy",
+      "count": 22500,
+      "sha256": "c292a3d34125b3061270f48848c875b6ee47d6a68af079d62365a6ef1745b042",
+      "per_class": {
+        "0": 2250,
+        "1": 2250,
+        "2": 2250,
+        "3": 2250,
+        "4": 2250,
+        "5": 2250,
+        "6": 2250,
+        "7": 2250,
+        "8": 2250,
+        "9": 2250
+      }
+    },
+    "seed_2_p100": {
+      "filename": "seed_2_p100.npy",
+      "count": 45000,
+      "sha256": "d8bb1634daea375cdcb16d089411e7a71ec84b8be7325799d92c97ecf966c95b",
+      "per_class": {
+        "0": 4500,
+        "1": 4500,
+        "2": 4500,
+        "3": 4500,
+        "4": 4500,
+        "5": 4500,
+        "6": 4500,
+        "7": 4500,
+        "8": 4500,
+        "9": 4500
+      }
+    }
+  },
+  "numpy_version": "2.3.3",
+  "rng": "numpy.random.default_rng / PCG64"
+}

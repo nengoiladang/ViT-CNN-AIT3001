@@ -1,0 +1,13 @@
+# Downloaded datasets and generated model files stay local.
+data/raw/
+checkpoints/
+runs/
+*.pt
+*.pth
+*.ckpt
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+.env
