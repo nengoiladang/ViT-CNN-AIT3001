@@ -1,16 +1,18 @@
-"""A small Vision Transformer implemented for CIFAR-sized images.
+"""ViT nhỏ dành cho ảnh kích thước CIFAR.
 
-The model is built from standard PyTorch layers (no pretrained weights). By
-default ``forward`` returns class logits, matching ``CifarResNet``. Pass
-``return_attention=True`` to additionally receive per-layer, per-head attention
-weights for visualization.
+Mô hình được xây dựng từ các lớp PyTorch, không dùng trọng số pretrained.
+Mặc định, ``forward`` trả về logits của các lớp, cùng giao diện với
+``CifarResNet``. Truyền ``return_attention=True`` để nhận thêm trọng số
+attention theo từng tầng và từng head để trực quan hóa.
 """
 from __future__ import annotations
 
+import math
 from typing import Union
 
 import torch
 from torch import nn
+from torch.nn import functional as F
 
 
 ImageSize = Union[int, tuple[int, int]]
@@ -29,11 +31,6 @@ def _pair(value: ImageSize, name: str) -> tuple[int, int]:
 
 
 class PatchEmbedding(nn.Module):
-    """Split an image into non-overlapping patches and project each patch.
-
-    A convolution whose kernel and stride equal ``patch_size`` performs the
-    patch projection directly. Output shape is ``[batch, num_patches, dim]``.
-    """
 
     def __init__(self, image_size: ImageSize = 32, patch_size: ImageSize = 4,
                  in_channels: int = 3, embed_dim: int = 64):
@@ -56,11 +53,10 @@ class PatchEmbedding(nn.Module):
         if tuple(images.shape[-2:]) != self.image_size:
             raise ValueError(f"expected image size {self.image_size}, got {tuple(images.shape[-2:])}")
         patches = self.projection(images)                 # [B, D, H/P, W/P]
-        return patches.flatten(2).transpose(1, 2)        # [B, N, D]
+        return patches.flatten(2).transpose(1, 2)        # Đổi thành [B, N, D]
 
 
-class MultiHeadSelfAttention(nn.Module):
-    """Multi-head self-attention with an optional per-head attention matrix."""
+class _ExplicitMultiHeadAttention(nn.Module):
 
     def __init__(self, embed_dim: int, num_heads: int, dropout: float = 0.0):
         super().__init__()
@@ -68,24 +64,60 @@ class MultiHeadSelfAttention(nn.Module):
             raise ValueError("embed_dim must be positive and divisible by num_heads")
         if not 0.0 <= dropout < 1.0:
             raise ValueError("dropout must be in [0, 1)")
-        self.attention = nn.MultiheadAttention(
-            embed_dim, num_heads, dropout=dropout, batch_first=True
-        )
+
+        self.embed_dim = embed_dim
+        self.num_heads = num_heads
+        self.head_dim = embed_dim // num_heads
+        self.attention_dropout = dropout
+
+        self.in_proj_weight = nn.Parameter(torch.empty(3 * embed_dim, embed_dim))
+        self.in_proj_bias = nn.Parameter(torch.empty(3 * embed_dim))
+        self.out_proj = nn.Linear(embed_dim, embed_dim)
+        self._reset_parameters()
+
+    def _reset_parameters(self) -> None:
+        nn.init.xavier_uniform_(self.in_proj_weight)
+        nn.init.zeros_(self.in_proj_bias)
 
     def forward(self, x: torch.Tensor, return_attention: bool = False):
-        output, weights = self.attention(
-            x, x, x,
-            need_weights=return_attention,
-            average_attn_weights=False,
+        if x.ndim != 3 or x.shape[-1] != self.embed_dim:
+            raise ValueError(f"x must have shape [batch, tokens, {self.embed_dim}]")
+
+        batch_size, num_tokens, _ = x.shape
+        q, k, v = F.linear(x, self.in_proj_weight, self.in_proj_bias).chunk(3, dim=-1)
+
+        q = q.reshape(batch_size, num_tokens, self.num_heads, self.head_dim).transpose(1, 2)
+        k = k.reshape(batch_size, num_tokens, self.num_heads, self.head_dim).transpose(1, 2)
+        v = v.reshape(batch_size, num_tokens, self.num_heads, self.head_dim).transpose(1, 2)
+
+        scores = torch.matmul(q, k.transpose(-2, -1)) / math.sqrt(self.head_dim)
+        weights = torch.softmax(scores, dim=-1)
+        dropped_weights = F.dropout(
+            weights, p=self.attention_dropout, training=self.training
         )
+        attended = torch.matmul(dropped_weights, v)
+
+        attended = attended.transpose(1, 2).contiguous().reshape(
+            batch_size, num_tokens, self.embed_dim
+        )
+        output = self.out_proj(attended)
+
         if return_attention:
-            # weights: [batch, heads, query_tokens, key_tokens]
             return output, weights
         return output
 
 
+class MultiHeadSelfAttention(nn.Module):
+
+    def __init__(self, embed_dim: int, num_heads: int, dropout: float = 0.0):
+        super().__init__()
+        self.attention = _ExplicitMultiHeadAttention(embed_dim, num_heads, dropout)
+
+    def forward(self, x: torch.Tensor, return_attention: bool = False):
+        return self.attention(x, return_attention=return_attention)
+
+
 class MLP(nn.Module):
-    """Position-wise feed-forward network used inside a Transformer block."""
 
     def __init__(self, embed_dim: int, mlp_dim: int, dropout: float = 0.0):
         super().__init__()
@@ -104,7 +136,6 @@ class MLP(nn.Module):
 
 
 class TransformerEncoderBlock(nn.Module):
-    """Pre-LayerNorm Transformer block with residual connections."""
 
     def __init__(self, embed_dim: int, num_heads: int, mlp_dim: int,
                  dropout: float = 0.0, attention_dropout: float = 0.0):
@@ -128,27 +159,7 @@ class TransformerEncoderBlock(nn.Module):
 
 
 class VisionTransformer(nn.Module):
-    """Small ViT classifier, default-configured for CIFAR-10 (32x32 RGB).
-
-    Args:
-        image_size: Input image height and width (or a pair).
-        patch_size: Non-overlapping patch height and width (or a pair).
-        in_channels: Number of image channels.
-        num_classes: Number of output classes.
-        embed_dim: Token embedding dimension. The default (64) is compact for
-            CIFAR-10 and keeps the model near the scale of the project's ResNet-20.
-        depth: Number of Transformer encoder blocks.
-        num_heads: Number of attention heads per block.
-        mlp_dim: Hidden dimension of each block's MLP. Defaults to 4*embed_dim.
-        dropout: Dropout probability in the MLP and residual outputs.
-        attention_dropout: Dropout probability inside attention.
-
-    ``forward(images)`` returns logits shaped ``[B, num_classes]``. With
-    ``forward(images, return_attention=True)``, returns ``(logits, attentions)``;
-    ``attentions`` is a list of ``depth`` tensors, each shaped
-    ``[B, num_heads, 1 + num_patches, 1 + num_patches]``.
-    """
-
+ 
     def __init__(self, image_size: ImageSize = 32, patch_size: ImageSize = 4,
                  in_channels: int = 3, num_classes: int = 10,
                  embed_dim: int = 64, depth: int = 4, num_heads: int = 4,
@@ -164,7 +175,7 @@ class VisionTransformer(nn.Module):
         mlp_dim = 4 * embed_dim if mlp_dim is None else mlp_dim
 
         self.patch_embed = PatchEmbedding(image_size, patch_size, in_channels, embed_dim)
-        num_tokens = self.patch_embed.num_patches + 1  # patch tokens plus [CLS]
+        num_tokens = self.patch_embed.num_patches + 1  # Các patch token cộng token [CLS]
         self.cls_token = nn.Parameter(torch.zeros(1, 1, embed_dim))
         self.position_embedding = nn.Parameter(torch.zeros(1, num_tokens, embed_dim))
         self.embedding_dropout = nn.Dropout(dropout)
@@ -209,12 +220,11 @@ class VisionTransformer(nn.Module):
         return logits
 
 
-# Descriptive alias for code that prefers a CIFAR-specific model name.
+
 CifarViT = VisionTransformer
 
 
 def count_parameters(model: nn.Module, trainable_only: bool = True) -> int:
-    """Return the number of model parameters for architecture comparisons."""
     return sum(
         parameter.numel()
         for parameter in model.parameters()
