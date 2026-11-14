@@ -24,9 +24,9 @@ def _pair(value: ImageSize, name: str) -> tuple[int, int]:
     elif isinstance(value, tuple) and len(value) == 2:
         pair = value
     else:
-        raise ValueError(f"{name} must be an int or a pair of ints")
+        raise ValueError(f"{name} phải là số nguyên hoặc một cặp số nguyên")
     if any(isinstance(v, bool) or not isinstance(v, int) or v <= 0 for v in pair):
-        raise ValueError(f"{name} values must be positive integers")
+        raise ValueError(f"Các giá trị của {name} phải là số nguyên dương")
     return pair
 
 
@@ -38,9 +38,9 @@ class PatchEmbedding(nn.Module):
         self.image_size = _pair(image_size, "image_size")
         self.patch_size = _pair(patch_size, "patch_size")
         if any(image % patch for image, patch in zip(self.image_size, self.patch_size)):
-            raise ValueError("image_size must be divisible by patch_size")
+            raise ValueError("image_size phải chia hết cho patch_size")
         if in_channels <= 0 or embed_dim <= 0:
-            raise ValueError("in_channels and embed_dim must be positive")
+            raise ValueError("in_channels và embed_dim phải là số dương")
         self.grid_size = tuple(image // patch for image, patch in zip(self.image_size, self.patch_size))
         self.num_patches = self.grid_size[0] * self.grid_size[1]
         self.projection = nn.Conv2d(
@@ -49,11 +49,11 @@ class PatchEmbedding(nn.Module):
 
     def forward(self, images: torch.Tensor) -> torch.Tensor:
         if images.ndim != 4:
-            raise ValueError("images must have shape [batch, channels, height, width]")
+            raise ValueError("images phải có dạng [batch, channels, height, width]")
         if tuple(images.shape[-2:]) != self.image_size:
-            raise ValueError(f"expected image size {self.image_size}, got {tuple(images.shape[-2:])}")
-        patches = self.projection(images)                 # [B, D, H/P, W/P]
-        return patches.flatten(2).transpose(1, 2)        # Đổi thành [B, N, D]
+            raise ValueError(f"Kích thước ảnh cần là {self.image_size}, nhận được {tuple(images.shape[-2:])}")
+        patches = self.projection(images)  
+        return patches.flatten(2).transpose(1, 2)  
 
 
 class _ExplicitMultiHeadAttention(nn.Module):
@@ -61,9 +61,9 @@ class _ExplicitMultiHeadAttention(nn.Module):
     def __init__(self, embed_dim: int, num_heads: int, dropout: float = 0.0):
         super().__init__()
         if embed_dim <= 0 or num_heads <= 0 or embed_dim % num_heads:
-            raise ValueError("embed_dim must be positive and divisible by num_heads")
+            raise ValueError("embed_dim phải dương và chia hết cho num_heads")
         if not 0.0 <= dropout < 1.0:
-            raise ValueError("dropout must be in [0, 1)")
+            raise ValueError("dropout phải nằm trong khoảng [0, 1)")
 
         self.embed_dim = embed_dim
         self.num_heads = num_heads
@@ -80,10 +80,12 @@ class _ExplicitMultiHeadAttention(nn.Module):
         nn.init.zeros_(self.in_proj_bias)
 
     def forward(self, x: torch.Tensor, return_attention: bool = False):
+        """Tính attention; x có dạng [batch, số_token, embed_dim]."""
         if x.ndim != 3 or x.shape[-1] != self.embed_dim:
-            raise ValueError(f"x must have shape [batch, tokens, {self.embed_dim}]")
+            raise ValueError(f"x phải có dạng [batch, số_token, {self.embed_dim}]")
 
         batch_size, num_tokens, _ = x.shape
+
         q, k, v = F.linear(x, self.in_proj_weight, self.in_proj_bias).chunk(3, dim=-1)
 
         q = q.reshape(batch_size, num_tokens, self.num_heads, self.head_dim).transpose(1, 2)
@@ -191,7 +193,11 @@ class VisionTransformer(nn.Module):
         nn.init.trunc_normal_(self.cls_token, std=0.02)
         nn.init.trunc_normal_(self.position_embedding, std=0.02)
         for module in self.modules():
-            if isinstance(module, nn.Linear):
+            if isinstance(module, _ExplicitMultiHeadAttention):
+                # Q/K/V dùng cùng cách khởi tạo với các lớp Linear của ViT.
+                nn.init.trunc_normal_(module.in_proj_weight, std=0.02)
+                nn.init.zeros_(module.in_proj_bias)
+            elif isinstance(module, nn.Linear):
                 nn.init.trunc_normal_(module.weight, std=0.02)
                 if module.bias is not None:
                     nn.init.zeros_(module.bias)
