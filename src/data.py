@@ -1,6 +1,7 @@
 """One image pipeline and one index manifest for both CNN and ViT."""
 from __future__ import annotations
 
+from functools import cached_property
 import json
 from pathlib import Path
 import random
@@ -10,7 +11,7 @@ from torch.utils.data import DataLoader, Dataset
 from torchvision import datasets, transforms
 from .splits import stable_index_hash, subset_key, validate_splits
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
 def read_config(path=None):
@@ -58,7 +59,6 @@ class CifarDataModule:
         self.config = read_config(config_path)
         cfg = self.config
         self.train_raw = datasets.CIFAR10(PROJECT_ROOT / cfg["raw_dir"], train=True, download=False)
-        self.test_raw = datasets.CIFAR10(PROJECT_ROOT / cfg["raw_dir"], train=False, download=False)
         folder = PROJECT_ROOT / cfg["indices_dir"]
         self.manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
         expected_config = {"val_per_class": cfg["validation_per_class"], "split_seed": cfg["split_seed"],
@@ -83,6 +83,10 @@ class CifarDataModule:
         self.train_transform = transforms.Compose([
             transforms.RandomCrop(32, padding=cfg["crop_padding"]),
             transforms.RandomHorizontalFlip(cfg["horizontal_flip_probability"]), *normal])
+
+    @cached_property
+    def test_raw(self):
+        return datasets.CIFAR10(PROJECT_ROOT / self.config["raw_dir"], train=False, download=False)
 
     def dataset(self, split, fraction=1.0, data_seed=0):
         if split == "train":

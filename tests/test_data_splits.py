@@ -14,9 +14,10 @@ import unittest
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from btl_dl.splits import make_splits, stable_index_hash, validate_splits
+from src.splits import make_splits, stable_index_hash, validate_splits
 
 
 class DataSplitTests(unittest.TestCase):

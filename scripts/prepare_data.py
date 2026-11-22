@@ -1,16 +1,19 @@
 """Download verified CIFAR-10 and persist reproducible index lists."""
-from pathlib import Path
-import sys
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-
 import argparse
 import csv
 import json
+from pathlib import Path
+import sys
+
 import numpy as np
 from torchvision.datasets import CIFAR10
 from PIL import Image, ImageDraw, ImageFont
-from btl_dl.data import PROJECT_ROOT, read_config
-from btl_dl.splits import make_splits, stable_index_hash, validate_splits
+
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from src.data import PROJECT_ROOT, read_config
+from src.splits import make_splits, stable_index_hash, validate_splits
 
 
 def main():

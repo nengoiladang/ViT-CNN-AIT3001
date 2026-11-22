@@ -1,0 +1,18 @@
+{
+  "model": {
+    "image_size": 32,
+    "patch_size": 4,
+    "in_channels": 3,
+    "embed_dim": 64,
+    "depth": 4,
+    "num_heads": 4,
+    "mlp_dim": 256,
+    "dropout": 0.1,
+    "attention_dropout": 0.0
+  },
+  "fraction": 0.1,
+  "data_seed": 0,
+  "train_seed": 0,
+  "epochs": 3,
+  "adamw": {"lr": 0.001, "weight_decay": 0.05}
+}

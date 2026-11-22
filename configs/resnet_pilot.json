@@ -1,0 +1,8 @@
+{
+  "model": {"depth": 20, "width": 14},
+  "fraction": 0.1,
+  "data_seed": 0,
+  "train_seed": 0,
+  "epochs": 3,
+  "sgd": {"lr": 0.05, "momentum": 0.9, "weight_decay": 0.0001}
+}
