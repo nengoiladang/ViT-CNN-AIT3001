@@ -1,0 +1,16 @@
+{
+  "tuning": {
+    "fraction": 0.1,
+    "data_seed": 0,
+    "train_seed": 17,
+    "epochs": 3,
+    "grid": {
+      "resnet": {"optimizer": "sgd", "lr": [0.025, 0.05], "weight_decay": [0.0001, 0.0005]},
+      "vit": {"optimizer": "adamw", "lr": [0.0003, 0.001], "weight_decay": [0.01, 0.05]}
+    }
+  },
+  "main": {"fractions": [0.1, 0.5, 1.0], "seeds": [0, 1, 2], "epochs": 6},
+  "ablation": {"fractions": [0.1, 1.0], "seed": 0},
+  "selection": "Highest best-epoch validation accuracy; ties use lower validation loss at that epoch, then grid order. Within a run the earliest equally accurate epoch wins.",
+  "evaluation": "Evaluate validation-selected checkpoints on the official test set after all training. Report mean and sample standard deviation of test top-1 accuracy across three seeds."
+}

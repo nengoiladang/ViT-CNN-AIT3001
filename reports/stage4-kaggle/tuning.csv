@@ -1,0 +1,9 @@
+run,model,grid_order,lr,weight_decay,best_epoch,val_accuracy,val_loss,optimizer_steps
+tuning/resnet-1,resnet,1,0.025,0.0001,3,0.3064,1.8362158203125,213
+tuning/resnet-2,resnet,2,0.025,0.0005,3,0.3222,1.828626171875,213
+tuning/resnet-3,resnet,3,0.05,0.0001,3,0.3542,1.949692578125,213
+tuning/resnet-4,resnet,4,0.05,0.0005,3,0.3524,1.8896177734375,213
+tuning/vit-1,vit,1,0.0003,0.01,2,0.2636,1.9802462890625,213
+tuning/vit-2,vit,2,0.0003,0.05,2,0.2632,1.980540625,213
+tuning/vit-3,vit,3,0.001,0.01,2,0.2702,1.96010703125,213
+tuning/vit-4,vit,4,0.001,0.05,2,0.2714,1.960713671875,213

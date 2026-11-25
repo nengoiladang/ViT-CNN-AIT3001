@@ -1,6 +1,7 @@
 # Versions exercised locally; torch/torchvision here were CPU builds.
 # For CUDA, select a mutually compatible pair using https://pytorch.org/get-started/locally/
 numpy==2.3.3
-Pillow==12.3.0
+Pillow==12.0.0
 torch==2.14.0
 torchvision==0.29.0
+matplotlib==3.10.7

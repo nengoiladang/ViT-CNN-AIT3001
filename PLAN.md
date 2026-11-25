@@ -78,13 +78,15 @@ So sánh Vision Transformer (ViT) và CNN khi thay đổi lượng dữ liệu h
 
 Thí nghiệm chính gồm **2 mô hình × 3 tỷ lệ dữ liệu × 3 seed = 18 lượt chạy**. Các lượt chạy thử, tinh chỉnh siêu tham số, ablation và mở rộng không nằm trong con số này.
 
-| Tỷ lệ dữ liệu | ResNet: accuracy, trung bình ± độ lệch chuẩn | ViT: accuracy, trung bình ± độ lệch chuẩn | Số tham số mỗi mô hình | Thời gian huấn luyện mỗi mô hình |
-|---|---|---|---|---|
-| 10% | Chưa có | Chưa có | Chưa có | Chưa có |
-| 50% | Chưa có | Chưa có | Chưa có | Chưa có |
-| 100% | Chưa có | Chưa có | Chưa có | Chưa có |
+Kết quả Kaggle dùng checkpoint đã chọn trên validation để đánh giá 10.000 ảnh test CIFAR-10. Accuracy là trung bình ± độ lệch chuẩn mẫu qua ba seed. Thời gian là số giây train trung bình cho 6 epoch trên Tesla T4. [Bảng 18 lượt](reports/stage4-kaggle/main_runs.csv), [đường cong học và phân tích](reports/days_10_14.md).
 
-**Ablation dự kiến:** so sánh ViT có và không có positional embedding tại mức 10% và 100%, giữ nguyên các yếu tố khác. Chốt quy mô chạy sau khi đo thời gian huấn luyện ở tuần 1.
+| Tỷ lệ dữ liệu | ResNet-20 · test (%) | ViT · test (%) | Tham số ResNet / ViT | Giây train ResNet / ViT |
+|---|---:|---:|---:|---:|
+| 10% · 4.500 ảnh | 42,20 ± 1,99 | 31,48 ± 1,21 | 206.776 / 208.074 | 14,45 / 14,35 |
+| 50% · 22.500 ảnh | 69,27 ± 0,81 | 44,19 ± 1,76 | 206.776 / 208.074 | 69,86 / 69,97 |
+| 100% · 45.000 ảnh | 75,60 ± 2,46 | 53,24 ± 0,87 | 206.776 / 208.074 | 138,09 / 141,04 |
+
+**Ablation trên seed 0.** Bật positional embedding tăng accuracy test của ViT từ 29,07% lên 31,15% ở mức 10% và từ 44,02% lên 53,11% ở mức 100%. [Hai cặp đối chứng](reports/stage4-kaggle/ablation.csv).
 
 ## 6. Tài liệu đọc chính
 
@@ -94,12 +96,14 @@ Thí nghiệm chính gồm **2 mô hình × 3 tỷ lệ dữ liệu × 3 seed = 
 
 ## 7. Sản phẩm bàn giao
 
-- [ ] Mã nguồn ViT tự cài đặt bằng PyTorch và baseline ResNet.
-- [ ] Pipeline dữ liệu với các mức 10%/50%/100%, validation cố định và seed được lưu.
-- [ ] Cấu hình, log, checkpoint và hướng dẫn tái lập trong README.
-- [ ] Bảng kết quả của 18 lượt chạy chính, kèm trung bình và độ lệch chuẩn.
-- [ ] Đường cong học, confusion matrix, attention map và phân tích lỗi.
-- [ ] Kết quả ablation; kết quả mở rộng nếu đủ tài nguyên.
+- [x] Mã nguồn ViT tự cài đặt bằng PyTorch và baseline ResNet.
+- [x] Pipeline dữ liệu với các mức 10%/50%/100%, validation cố định và seed được lưu.
+- [x] Cấu hình, log, checkpoint và hướng dẫn tái lập trong README.
+- [x] Bảng kết quả của 18 lượt chạy chính, kèm trung bình và độ lệch chuẩn.
+- [x] Đường cong học cho cả hai mô hình và ba mức dữ liệu.
+- [ ] Confusion matrix, attention map và phân tích lỗi.
+- [x] Kết quả ablation positional embedding ở mức 10% và 100%.
+- [ ] Kết quả mở rộng nếu đủ tài nguyên (tùy chọn).
 - [ ] Báo cáo giải thích phương pháp, thiết lập thí nghiệm, kết quả, inductive bias và giới hạn nghiên cứu.
 - [ ] Slide thuyết trình và demo nhận ảnh, trả nhãn, phân phối xác suất, attention map của ViT.
 

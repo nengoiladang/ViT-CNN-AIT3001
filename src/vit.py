@@ -166,7 +166,7 @@ class VisionTransformer(nn.Module):
                  in_channels: int = 3, num_classes: int = 10,
                  embed_dim: int = 64, depth: int = 4, num_heads: int = 4,
                  mlp_dim: int | None = None, dropout: float = 0.1,
-                 attention_dropout: float = 0.0):
+                 attention_dropout: float = 0.0, use_positional_embedding: bool = True):
         super().__init__()
         if num_classes < 2:
             raise ValueError("num_classes must be at least 2")
@@ -188,6 +188,9 @@ class VisionTransformer(nn.Module):
         self.norm = nn.LayerNorm(embed_dim)
         self.head = nn.Linear(embed_dim, num_classes)
         self._initialize_parameters()
+        if not use_positional_embedding:
+            # Drop it after initialization so paired runs start with identical shared weights and RNG state.
+            self.position_embedding = None
 
     def _initialize_parameters(self) -> None:
         nn.init.trunc_normal_(self.cls_token, std=0.02)
@@ -210,7 +213,9 @@ class VisionTransformer(nn.Module):
         x = self.patch_embed(images)
         cls = self.cls_token.expand(images.shape[0], -1, -1)
         x = torch.cat((cls, x), dim=1)
-        x = self.embedding_dropout(x + self.position_embedding)
+        if self.position_embedding is not None:
+            x = x + self.position_embedding
+        x = self.embedding_dropout(x)
 
         attentions = [] if return_attention else None
         for block in self.blocks:

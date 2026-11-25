@@ -1,6 +1,6 @@
 # ViT-CNN-AIT3001
 
-So sánh ViT và ResNet khi thay đổi lượng dữ liệu huấn luyện trên CIFAR-10. Xem [kế hoạch](PLAN.md), [chuẩn bị dữ liệu và baseline](reports/days_1_5.md) và [kết quả ngày 6–9 cùng đối chiếu nguyên tắc thí nghiệm](reports/days_6_9.md).
+So sánh ViT và ResNet khi thay đổi lượng dữ liệu huấn luyện trên CIFAR-10. Kết quả Kaggle gồm 18 lượt chính và ablation positional embedding. [Báo cáo kết quả, đường cong học và phân tích](reports/days_10_14.md), [kế hoạch](PLAN.md), [chuẩn bị dữ liệu và baseline](reports/days_1_5.md), [kiểm chứng ViT](reports/days_6_9.md).
 
 ## Chạy trên máy cá nhân
 
@@ -34,3 +34,23 @@ Nếu máy chủ gốc tải chậm, có thể lưu [bản CIFAR-10 từ MIT Ope
 - `run_config.json` lưu cấu hình hiệu lực, seed, SHA-256 của các tập train và validation, môi trường và số tham số trainable.
 - `metrics.csv` lưu loss, top-1 accuracy dạng 0–1, số bước cập nhật lũy kế và thời gian train/validation theo epoch.
 - `best.pt` lưu epoch có validation accuracy cao nhất. Khi bằng điểm, giữ epoch đến trước. `last.pt` lưu epoch cuối. `summary.json` ghi lại kết quả tốt nhất và thời gian toàn lượt.
+
+## Huấn luyện giai đoạn 4 trên Kaggle
+
+1. Tạo một **Dataset riêng tư** trên Kaggle từ [gói đầu vào ZIP](runs/kaggle-input/stage4-kaggle-input.zip). Gói gồm mã nguồn, CIFAR-10 và 11 mảng chỉ số train/validation đã kiểm tra ở giai đoạn 1.
+2. Import [notebook giai đoạn 4](kaggle/stage4.ipynb), dùng **Add Input** để gắn dataset vừa tạo và bật **Settings → Accelerator → GPU**. Có thể tắt Internet. Notebook tự tìm gói dữ liệu và dùng PyTorch CUDA của Kaggle. [Hướng dẫn Kaggle Notebooks](https://www.kaggle.com/docs/notebooks).
+3. Chọn **Save Version → Save & Run All**. Script chạy 8 lượt tinh chỉnh, chốt cấu hình bằng validation, sau đó chạy 18 lượt chính và 2 lượt ViT tắt positional embedding. Lượt đối chứng dùng ViT cùng seed và cùng tập con trong loạt chính.
+4. Khi notebook báo `Saved /kaggle/working/stage4-results.zip`, tải **`stage4-results.zip`** trong mục **Output** và gửi lại để đánh giá test, tổng hợp trung bình ± độ lệch chuẩn và vẽ đường cong học. ZIP chứa cấu hình đã khóa, log từng epoch và checkpoint tốt nhất/cuối của cả 28 lượt.
+
+Có thể chạy lại cell trong cùng phiên để tiếp tục từ lượt đã lưu xong trong `/kaggle/working/stage4-kaggle`. Trên máy cá nhân, sau khi có dữ liệu CIFAR-10, lệnh `python kaggle/prepare_input.py` tạo lại gói đầu vào tại đường dẫn trên. [Script huấn luyện Kaggle](kaggle/train_stage4.py), [thiết kế thí nghiệm](configs/stage4.json).
+
+## Tái lập giai đoạn 4 trên máy cá nhân
+
+Sau khi chuẩn bị CIFAR-10, chạy hai lệnh sau từ thư mục project. Lệnh đầu chạy lưới 2 learning rate × 2 weight decay cho từng mô hình trên tập 10%, chọn theo validation, ghi `frozen.json`, rồi huấn luyện 18 lượt chính và 2 lượt ViT tắt positional embedding. Đối chứng bật positional embedding lấy từ loạt chính cùng seed. [Thiết kế đã dùng](configs/stage4.json).
+
+```powershell
+& $projectPython -m scripts.stage4 --run-dir runs/stage4-repeat --device cpu --cpu-threads 4
+& $projectPython -m scripts.stage4_report --run-dir runs/stage4-repeat --output-dir reports/stage4-repeat
+```
+
+Chạy lại lệnh đầu với cùng thư mục để tiếp tục từ lượt đã hoàn thành gần nhất. Lệnh thứ hai kiểm tra cấu hình, tập chia, số epoch, số bước và lựa chọn checkpoint của toàn bộ loạt trước khi đánh giá trên 10.000 ảnh test. Với ZIP kết quả từ Kaggle, giải nén vào `runs/`, rồi dùng `--run-dir runs/stage4-kaggle --output-dir reports/stage4-kaggle --device cpu` cho lệnh báo cáo trên máy này. [Bảng kết quả theo seed](reports/stage4-kaggle/main_runs.csv), [thống kê qua ba seed](reports/stage4-kaggle/main_summary.csv).
