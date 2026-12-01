@@ -1,0 +1,32 @@
+{
+  "protocol_sha256": "052ebc1d646686ab07e7e151249cd68b6d44cbed784fbc64b8814c38b5300e61",
+  "frozen_sha256": "402a8ca83004cd9541085ab18ce6084fd394dc9048bdbaf1eb8b326e982fa5f9",
+  "checkpoints": {
+    "main/resnet-p10-s0": "63a78e47a6c31b23b2ee931b34f9526a45b1d0b6ee4d8d6cb4edb4bc041dffda",
+    "main/vit-p10-s0": "01c6a8aae5fcbc938fd1ed51fc4ea1003ec9b2bfc1c7527c053c5cfe4498ec3f",
+    "main/resnet-p10-s1": "87b3e49936bff7379d43615854188c0b99af6ebd69b24d9fb4303ced6da45a5c",
+    "main/vit-p10-s1": "01b8fc9e7c42eb6fcbaae60be42c0abfc702942cf7ff51f263caa27975914960",
+    "main/resnet-p10-s2": "422ce37d3da2d2626250f3d4cbc5d04087e70cda4211e0777ba3718e9186b3aa",
+    "main/vit-p10-s2": "fa9fe939517231bec392240f232267fe48e1a4aa7541fff0a356b13a2d5c419b",
+    "main/resnet-p50-s0": "e5b51325ef2aabe1c7e9aa24142ad60a8d44306fc535cf2e444195c9ed77adb9",
+    "main/vit-p50-s0": "47222ae14fc402687d22734b7e2d0ed762ca0ae48be3f1097a5a2b2dd9be3f35",
+    "main/resnet-p50-s1": "10b0cd713396173caa1873a46349ea0983770ced792a448db2894607780070af",
+    "main/vit-p50-s1": "6f43bb637a2845935fd6c3da508b4c8d8671ab63347176f02269cc07aca73d4d",
+    "main/resnet-p50-s2": "896cd8f1d71950078f10662dd854e28a1cf750fee5bbc756bec3f46f141e8301",
+    "main/vit-p50-s2": "5080dd02f1aa1a6320f2361b7ae9ef7e787a656239910cc81b4828415083d67e",
+    "main/resnet-p100-s0": "7de2140914300cd73b05f540f768b93c5c4dbff34f0bc7be278b53edabddd216",
+    "main/vit-p100-s0": "eae4d321a1d1b5c06ca6ecf9f80277a4806a4297e6003b08ddc2b271e6243519",
+    "main/resnet-p100-s1": "a226267214c77fb358c2a75b5e42d93afbf4244a8baeaf5ef4c53998b61c8fad",
+    "main/vit-p100-s1": "3912148e265a039b681954e3f431155182a09a1db3b27cb0dcea42d88dabc142",
+    "main/resnet-p100-s2": "90116093755dade5e164da78e41d137789765fb75bd3815ec883bffb99f37f33",
+    "main/vit-p100-s2": "3e7c2df5f470ba5a8b2052e25d0537a21523eab40e0095e28fd8da07cb0f5253"
+  },
+  "analysis_source_sha256": "fed409369faea3cfa6de12c0e231f3fa4b7e5afe3a15f6b8f5375653c5e9ff17",
+  "device": "cpu",
+  "torch": "2.14.0+cpu",
+  "cpu_threads": 4,
+  "evaluation": "Best validation checkpoint, eval mode, identical normalization, no train augmentation",
+  "confusion": "Rows are truth, columns are predictions. Per-seed counts and row percentages pooled over 3 seeds",
+  "attention_selection": "ViT 100%, seed 0. First test ID per true class for each correct/error outcome",
+  "attention_maps": "Last-layer mean-head CLS to patches; rollout mean-head attention plus identity, row normalized, multiplied last to first. Normalize both over 64 patches"
+}

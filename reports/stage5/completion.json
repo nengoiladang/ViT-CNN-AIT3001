@@ -1,0 +1,24 @@
+{
+  "completed_utc": "2026-12-01T03:24:04.563358+00:00",
+  "main_runs": 18,
+  "test_predictions": 180000,
+  "attention_examples": 20,
+  "artifacts_sha256": {
+    "attention_correct.png": "71d66e8ca25b138c852f34e97aee53fd44866cb5279043064e0eb1f9cd223a50",
+    "attention_errors.png": "606b2d382931f830b478dd827a08dea82dd2db5176ca9ba6d14d3bb5a291789d",
+    "attention_examples.csv": "4223e24e040275b0827e9c06ea54e1825b7c8ae526b6b929c135f29c903cbc0c",
+    "attention_weights.npz": "2d3dfb2e59282a56a2949d6dc9771d0e056bf83ccf46beaac3350c36e5c9bcdb",
+    "class_recall.csv": "8aace23d1343238070041114d8b1481ee0e7647043df10bf1a8f9d671142c2a8",
+    "class_recall.png": "7bf1762e026e1ffc86877109341a0089da60acd36cc42a4e1c94b14a31339b53",
+    "class_recall_summary.csv": "d58e2c6433f17d6419d2b9d8d9fa5029d7d62db2fd1449fb35059f65337d121a",
+    "confusion_10.png": "91cb9474f53a0bd48ce74b95f3126e74ce377314f30bcd482ddf249fb3f33071",
+    "confusion_100.png": "c98dde42a9f8fd4c5b7e043452281498c37dd37e02f9060f0201e82381e86b36",
+    "confusion_50.png": "3fd635a3cd09c80ac118b434fc5f82fe91d8ff8c2759a5caea4d9934ee92b453",
+    "confusion_counts.csv": "d88f3ae1ee48ca722c93e834910b9a109308090dac398d7376da26045d80a848",
+    "evaluation_metrics.csv": "8d28b7e42fdccb4f33bd1fb8dc37f6b590e0795fca2e355d4cbe3bb1a90a3258",
+    "generalization_gap.png": "08eb45887f536cf926c71530003cd86f113c83763d1d532eaeba42736a2a164d",
+    "generalization_summary.csv": "b94a7438b43672ecec36f3ccc624b49e1134692007dc578ccee47f2ca046336e",
+    "identity.json": "f5ab03d57461fb0687e9b77dee6183eafa1559fda371d7da75706afb84015aff",
+    "top_confusions.csv": "d040867b432f66877ae7705029d111017b26bcf2dbdcf68044261d725669f12c"
+  }
+}

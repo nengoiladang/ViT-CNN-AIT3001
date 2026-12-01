@@ -88,6 +88,8 @@ Kết quả Kaggle dùng checkpoint đã chọn trên validation để đánh gi
 
 **Ablation trên seed 0.** Bật positional embedding tăng accuracy test của ViT từ 29,07% lên 31,15% ở mức 10% và từ 44,02% lên 53,11% ở mức 100%. [Hai cặp đối chứng](reports/stage4-kaggle/ablation.csv).
 
+**Giai đoạn 5 đã hoàn thành.** Đã xuất confusion matrix cho hai mô hình ở cả ba mức dữ liệu, recall và các cặp nhầm theo lớp, chênh lệch train–validation qua ba seed, attention tầng cuối và attention rollout trên 10 ảnh đúng cùng 10 ảnh sai. Báo cáo phân tích ảnh hưởng của lượng dữ liệu, inductive bias và giới hạn của thiết lập sáu epoch. [Báo cáo ngày 15–17](reports/days_15_17.md).
+
 ## 6. Tài liệu đọc chính
 
 1. **An Image Is Worth 16×16 Words: Transformers for Image Recognition at Scale — ViT.** Tập trung vào kiến trúc, patch embedding và thí nghiệm về quy mô dữ liệu. [Đọc bài báo](https://arxiv.org/abs/2010.11929).
@@ -101,7 +103,7 @@ Kết quả Kaggle dùng checkpoint đã chọn trên validation để đánh gi
 - [x] Cấu hình, log, checkpoint và hướng dẫn tái lập trong README.
 - [x] Bảng kết quả của 18 lượt chạy chính, kèm trung bình và độ lệch chuẩn.
 - [x] Đường cong học cho cả hai mô hình và ba mức dữ liệu.
-- [ ] Confusion matrix, attention map và phân tích lỗi.
+- [x] Confusion matrix, attention map và phân tích lỗi.
 - [x] Kết quả ablation positional embedding ở mức 10% và 100%.
 - [ ] Kết quả mở rộng nếu đủ tài nguyên (tùy chọn).
 - [ ] Báo cáo giải thích phương pháp, thiết lập thí nghiệm, kết quả, inductive bias và giới hạn nghiên cứu.
