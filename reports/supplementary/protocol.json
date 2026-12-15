@@ -1,0 +1,109 @@
+{
+  "design": {
+    "epochs": 30,
+    "fractions": [
+      0.1,
+      1.0
+    ],
+    "seeds": [
+      0
+    ],
+    "milestones": [
+      6,
+      15,
+      30,
+      60,
+      100
+    ],
+    "frozen_config": "reports/stage4-kaggle/frozen.json",
+    "reference_protocol": "reports/stage4-kaggle/protocol.json",
+    "reference_runs": "reports/stage4-kaggle/main_runs.csv",
+    "selection": "Highest validation accuracy within each training prefix; earliest epoch wins ties.",
+    "comparison": "Change training duration only. Keep the stage 4 Kaggle architectures, optimizers, learning rates, weight decay, augmentation, batch size, data indices and seeds.",
+    "evaluation": "Validation only. One seed is a diagnostic, not a replacement for the three-seed main experiment."
+  },
+  "epochs": 30,
+  "fractions": [
+    0.1,
+    1.0
+  ],
+  "seeds": [
+    0
+  ],
+  "models": {
+    "resnet": {
+      "model": {
+        "depth": 20,
+        "width": 14
+      },
+      "sgd": {
+        "lr": 0.05,
+        "momentum": 0.9,
+        "weight_decay": 0.0001
+      }
+    },
+    "vit": {
+      "model": {
+        "image_size": 32,
+        "patch_size": 4,
+        "in_channels": 3,
+        "embed_dim": 64,
+        "depth": 4,
+        "num_heads": 4,
+        "mlp_dim": 256,
+        "dropout": 0.1,
+        "attention_dropout": 0.0
+      },
+      "adamw": {
+        "lr": 0.001,
+        "weight_decay": 0.05
+      }
+    }
+  },
+  "reference_frozen_sha256": "402a8ca83004cd9541085ab18ce6084fd394dc9048bdbaf1eb8b326e982fa5f9",
+  "reference_protocol_sha256": "052ebc1d646686ab07e7e151249cd68b6d44cbed784fbc64b8814c38b5300e61",
+  "source_sha256": {
+    "src/data.py": "d0bd625203b6f2b668a8a549d91260ec51bfbeaa7ba4909455f86772a0b6f978",
+    "src/splits.py": "0d5a211be1302c3af22527037c34da4b30ccfec5b561be7875b65c05bd0d63da",
+    "src/resnet.py": "fc96ce4b458cb3de3ef8b609efdf66d8deb1f7b5cf3c5d7fd4beffe92b12f0d0",
+    "src/vit.py": "7050a596545b184f650291e954a5d6acc00b4d2f667949120fe226c7879f47d0",
+    "scripts/train.py": "418a8fafe4d5ba72b0d88aa4bb854a0a2b1ac04cea166567c095d26c1faa84d3",
+    "scripts/stage4.py": "c9df5bd346a12d2418f0b4f1d581ae7038556318c3e74259f1354faad6c46576"
+  },
+  "runner_sha256": "2239a03dd11c859b650459bb457a4b07a5a31f5619f51e826d17bc0c0e6326c7",
+  "data": {
+    "dataset": "CIFAR-10",
+    "raw_dir": "data/raw",
+    "indices_dir": "data/indices",
+    "validation_per_class": 500,
+    "split_seed": 42,
+    "data_seeds": [
+      0,
+      1,
+      2
+    ],
+    "fractions": [
+      0.1,
+      0.5,
+      1.0
+    ],
+    "batch_size": 64,
+    "num_workers": 0,
+    "normalization_mean": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "normalization_std": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "crop_padding": 4,
+    "horizontal_flip_probability": 0.5
+  },
+  "manifest_sha256": "490be8c7b68f84c4f40f32ea435b924679fad1171b51886332665c002e8eeb8f",
+  "torch": "2.11.0+cu130",
+  "device": "Tesla T4",
+  "interpretation": "Use the same-run six-epoch prefix as the duration control; historical scores may vary with hardware/runtime. Test is not evaluated."
+}

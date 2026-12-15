@@ -4,6 +4,18 @@ So sánh ViT và ResNet khi thay đổi lượng dữ liệu huấn luyện trê
 
 Giai đoạn 5 bổ sung confusion matrix ở cả ba mức dữ liệu, recall theo lớp, chênh lệch train–validation và attention trên 20 ảnh test dự đoán đúng/sai. [Báo cáo phân tích lỗi và inductive bias](reports/days_15_17.md).
 
+[Báo cáo LaTeX](reports/final/Nhom15_DeTai03.tex) và [thực nghiệm bổ sung](reports/supplementary/README.md) phân tích biến động theo lớp, seed và kết quả kéo dài huấn luyện đến 30 epoch. Bốn lượt chạy dài chỉ dùng validation ở seed 0. Bảng chính giữ nguyên kết quả test qua ba seed ở 6 epoch.
+
+## Demo giai đoạn 6
+
+Trên Windows, chạy [run_demo.cmd](run_demo.cmd) sau khi cài thư viện và giải nén `stage4-results.zip` vào `runs/`. Có thể mở demo từ thư mục gốc bằng Python của project.
+
+```powershell
+python -m scripts.demo --open
+```
+
+Chọn một trong sáu ảnh mẫu hoặc tải ảnh lên để xem nhãn và xác suất 10 lớp của ViT và ResNet-20. Có thể đổi mức dữ liệu, seed, chuyển giữa attention CLS tầng cuối và rollout, tải kết quả JSON. Demo chạy trên CPU với checkpoint có sẵn, không cần bộ dữ liệu đầy đủ. [Cài đặt, cấu trúc checkpoint và kịch bản trình diễn](demo/README.md).
+
 ## Chạy trên máy cá nhân
 
 Dùng Python 3.13. Nếu đã có môi trường phù hợp, đặt `$projectPython` thành đường dẫn tới Python của môi trường đó. Ví dụ sau tạo một môi trường mới trên Windows bằng PowerShell.
@@ -66,3 +78,17 @@ Sau khi có kết quả đánh giá giai đoạn 4, chạy lệnh sau bằng mô
 ```
 
 Script kiểm tra 18 checkpoint, tính dự đoán trên test và đánh giá train/validation với cùng checkpoint ở chế độ `eval`. Dự đoán từng ảnh được lưu trong `runs/stage5` để tiếp tục từ các lượt đã hoàn tất. Bảy hình, các bảng số liệu, ID ảnh và tensor attention được xuất vào `reports/stage5`. Attention dùng ViT 100%, seed 0, lấy ảnh đầu tiên đúng và sai của mỗi lớp theo ID. [Cách đọc hình và kết quả](reports/days_15_17.md).
+
+## Kiểm tra ảnh hưởng của thời lượng trên Kaggle
+
+[Notebook đối chứng](kaggle/accuracy_audit.ipynb) giữ nguyên mô hình và siêu tham số đã khóa của giai đoạn 4, chạy lâu hơn để kiểm tra ảnh hưởng của ngân sách sáu epoch. Mặc định có **4 lượt: ResNet và ViT, tập 10% và 100%, seed 0, 30 epoch**. Mốc 6/15/30 được lấy từ cùng một lượt huấn luyện, chọn checkpoint theo validation trong từng mốc. [Thiết kế đối chứng](configs/accuracy_audit.json).
+
+1. Tạo Dataset riêng tư trên Kaggle từ [gói đối chứng](runs/kaggle-input/accuracy-audit-input.zip), rồi gắn Dataset vào notebook mới.
+2. Import notebook, bật GPU trong **Settings → Accelerator**, chọn **Save Version → Save & Run All**. Không cần Internet. Notebook tự kiểm tra gói, chạy bộ kiểm thử và huấn luyện bằng GPU; runner không cho phép huấn luyện CPU/local.
+3. Tải `accuracy-audit-e30-s0-p10-100-results.zip` trong Output. Gói chứa cấu hình, log, best/last checkpoint của từng lượt, bảng đối chiếu validation và đường cong. Tên ZIP thay đổi theo cấu hình.
+
+Có thể đổi `EPOCHS` thành 60/100, `SEEDS` thành `[0, 1, 2]`, hoặc thêm 0.5 vào `FRACTIONS` ở cell cấu hình. Mặc định 4 lượt 30 epoch ước tính khoảng 30–40 phút trên T4 dựa trên log cũ; thời gian thực tế tùy phiên Kaggle. Các lượt đã hoàn thành được giữ khi chạy lại cùng cấu hình trong cùng phiên. Lượt bị ngắt giữa chừng chạy lại từ đầu. ZIP được cập nhật sau từng lượt; bảng và hình tổng hợp xuất khi hoàn thành toàn bộ.
+
+`duration_comparison.csv` ghi riêng điểm Kaggle cũ, điểm tốt nhất trong 6 epoch đầu của lượt mới, điểm tốt nhất trong toàn bộ ngân sách và chênh lệch giữa hai mốc của lượt mới. `validation_progress.csv` ghi các mốc trung gian. `validation_summary.csv` chỉ có SD khi chạy nhiều seed. Đối chứng dùng **validation**, không chấm lại test; một seed chỉ phục vụ chẩn đoán. Learning rate giữ nguyên trong toàn bộ lượt để chỉ thay đổi thời lượng. Muốn kiểm tra scheduler hoặc augmentation cần một đối chứng riêng.
+
+Để đóng gói lại sau khi sửa notebook hoặc mã nguồn, dùng `python kaggle/prepare_accuracy_input.py`. Lệnh này chỉ đóng gói các tệp có sẵn bằng thư viện chuẩn, không nạp PyTorch hay chạy mô hình.

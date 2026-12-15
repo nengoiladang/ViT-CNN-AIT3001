@@ -1,0 +1,12 @@
+{
+  "epochs": 30,
+  "fractions": [0.1, 1.0],
+  "seeds": [0],
+  "milestones": [6, 15, 30, 60, 100],
+  "frozen_config": "reports/stage4-kaggle/frozen.json",
+  "reference_protocol": "reports/stage4-kaggle/protocol.json",
+  "reference_runs": "reports/stage4-kaggle/main_runs.csv",
+  "selection": "Highest validation accuracy within each training prefix; earliest epoch wins ties.",
+  "comparison": "Change training duration only. Keep the stage 4 Kaggle architectures, optimizers, learning rates, weight decay, augmentation, batch size, data indices and seeds.",
+  "evaluation": "Validation only. One seed is a diagnostic, not a replacement for the three-seed main experiment."
+}

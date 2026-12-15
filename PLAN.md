@@ -105,9 +105,10 @@ Kết quả Kaggle dùng checkpoint đã chọn trên validation để đánh gi
 - [x] Đường cong học cho cả hai mô hình và ba mức dữ liệu.
 - [x] Confusion matrix, attention map và phân tích lỗi.
 - [x] Kết quả ablation positional embedding ở mức 10% và 100%.
-- [ ] Kết quả mở rộng nếu đủ tài nguyên (tùy chọn).
-- [ ] Báo cáo giải thích phương pháp, thiết lập thí nghiệm, kết quả, inductive bias và giới hạn nghiên cứu.
-- [ ] Slide thuyết trình và demo nhận ảnh, trả nhãn, phân phối xác suất, attention map của ViT.
+- [x] [Đối chứng 30 epoch](reports/supplementary/README.md) tại 10% và 100%, chỉ dùng validation ở seed 0 (mở rộng).
+- [x] [Nguồn báo cáo](reports/final/Nhom15_DeTai03.tex) giải thích phương pháp, thiết lập thí nghiệm, kết quả, inductive bias và giới hạn nghiên cứu.
+- [x] [Demo](demo/README.md) nhận ảnh, trả nhãn, phân phối xác suất và attention map của ViT.
+- [ ] Slide thuyết trình.
 
 ## 8. Ưu tiên và phương án dự phòng
 

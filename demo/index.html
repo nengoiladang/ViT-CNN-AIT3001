@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ViT và ResNet-20 · CIFAR-10</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap head">
+    <svg class="mark" viewBox="0 0 36 36" aria-hidden="true">
+      <rect width="36" height="36" rx="9" fill="#152f3b"/>
+      <path fill="#56dfbf" d="M7 7h10v10H7zm0 12h10v10H7z"/>
+      <path fill="#fff" d="M19 7h10v10H19z"/><circle cx="24" cy="24" r="5" fill="#b3a4ff"/>
+    </svg>
+    <strong>AIT3001</strong><span class="byline">Nhóm 15</span>
+    <span class="local">Chạy cục bộ · CPU</span>
+  </div>
+</header>
+<main class="wrap">
+  <div class="heading">
+    <div>
+      <h1>ViT và ResNet-20</h1>
+      <p>Phân loại ảnh trên CIFAR-10 · 10 lớp · 6 epoch</p>
+    </div>
+    <div class="controls">
+      <label>Dữ liệu huấn luyện<select id="percent" disabled></select></label>
+      <label>Seed<select id="seed" disabled></select></label>
+    </div>
+  </div>
+  <div id="status" role="status">Đang nạp mô hình…</div>
+  <div class="grid">
+    <section id="drop">
+      <div class="line">
+        <h2>Ảnh đầu vào</h2>
+        <button id="pick" class="primary">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13V3M6 7l4-4 4 4M3 13v3h14v-3"/></svg>
+          Chọn ảnh
+        </button>
+        <input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+      </div>
+      <p class="hint">Kéo thả ảnh PNG, JPEG hoặc WebP · Tối đa 10&nbsp;MiB</p>
+      <div id="examples" role="group" aria-label="Ảnh mẫu CIFAR-10"></div>
+      <div class="line map-title">
+        <h2>Attention của ViT</h2>
+        <div class="modes" role="group" aria-label="Loại attention">
+          <button id="rollout" aria-pressed="true">Rollout</button>
+          <button id="direct" aria-pressed="false">CLS tầng cuối</button>
+        </div>
+      </div>
+      <div class="views">
+        <figure>
+          <img id="input" alt="Ảnh RGB sau khi chuyển về 32 × 32">
+          <figcaption id="caption">Ảnh 32 × 32</figcaption>
+        </figure>
+        <figure>
+          <canvas id="map" width="384" height="384" role="img" aria-label="Bản đồ attention trên 64 vùng ảnh"></canvas>
+          <figcaption class="scale">0<span></span><b id="peak"></b></figcaption>
+        </figure>
+      </div>
+      <label class="opacity">Độ phủ <input id="opacity" type="range" min="0" max="100" value="60"><output id="amount" for="opacity">60%</output></label>
+      <p class="hint" id="explain"></p>
+    </section>
+    <section id="predictions" aria-label="Kết quả">
+      <div class="line">
+        <h2>Dự đoán</h2>
+        <button id="save" class="link" disabled>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10m-4-4 4 4 4-4M3 13v3h14v-3"/></svg>
+          Tải JSON
+        </button>
+      </div>
+      <div class="models" aria-live="polite">
+        <div id="vit">
+          <h3>ViT <small></small></h3>
+          <div><strong>—</strong><span></span></div>
+        </div>
+        <div id="resnet">
+          <h3>ResNet-20 <small></small></h3>
+          <div><strong>—</strong><span></span></div>
+        </div>
+      </div>
+      <div class="legend"><span>ViT</span><b>Xác suất theo lớp</b><span>ResNet-20</span></div>
+      <div id="bars" role="table" aria-label="Xác suất của từng lớp cho ViT và ResNet-20"></div>
+      <p class="hint">Mỗi mô hình phân bổ 100% xác suất cho 10 lớp CIFAR-10, kể cả khi ảnh nằm ngoài các lớp này.</p>
+    </section>
+  </div>
+  <footer>Ảnh được xử lý trên máy của bạn. Demo không lưu ảnh tải lên.</footer>
+</main>
+</body>
+</html>
