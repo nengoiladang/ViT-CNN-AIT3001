@@ -56,6 +56,26 @@ Số ảnh chó nhận đúng giảm 250, còn chín lớp khác cộng lại t�
 
 Khoảng cách thu hẹp ở cả ba seed, song seed 1 chiếm 6,83 trong tổng số 8,16 điểm thu hẹp, tức khoảng 84%. Ở mức 10% và 50%, thay đổi seed làm thay đổi cả tập con và quá trình huấn luyện. Ở mức 100%, cả ba seed sử dụng cùng 45.000 ảnh. Do đó, ba lần lặp chỉ cho phép mô tả mức dao động quan sát được.
 
+## Attention qua ba seed, Grad-CAM và hoán vị mảnh ảnh
+
+- [Thống kê attention](attention_by_seed.json) dùng cùng 10.000 ảnh kiểm thử cho ba ViT học trên 45.000 ảnh. Với CLS tầng cuối (`direct`) và rollout, `peak_count_by_row` đếm số ảnh có đỉnh ở từng hàng từ trên xuống. Để tính Bảng 5, chia số đếm ở hàng cuối cho tổng của từng nhóm `all`, `correct`, `wrong`. Mỗi ô trong `mean_patch_pct` là trọng số trung bình theo phần trăm trên toàn tập.
+- [Hoán vị mảnh ảnh](patch_permutation.json) dùng 5.000 ảnh xác thực, ba checkpoint ở seed huấn luyện 0 và cùng một hoán vị sinh với seed 42. Mảnh đầu ra ở vị trí `j` lấy từ vị trí `permutation[j]` của ảnh gốc, đánh số theo hàng từ 0. Bảng 6 tính độ chính xác từ `correct_before` và `correct_after`. Số ảnh đổi nhãn dự đoán được đếm riêng trong `changed_predictions`.
+
+Để tái lập các phép đo và hình trong [báo cáo](../final/Nhom15_DeTai03.tex), chạy từ thư mục gốc dự án với CIFAR-10 đã chuẩn bị, checkpoint trong `runs/stage4-kaggle`, dự đoán trong `runs/stage5` và các bảng, bản đồ gốc trong `reports`. Các lệnh này không huấn luyện lại mô hình.
+
+```sh
+python -m scripts.report_spatial
+python -m scripts.report_figures
+python -m scripts.report_gradcam
+python -m unittest discover -s tests -p test_report_tables.py
+```
+
+Riêng [Hình 6](../final/figures/gradcam.pdf) có thể tái tạo độc lập bằng `python -m scripts.report_gradcam`. Script dùng `runs/stage4-kaggle/main/resnet-p100-s0/best.pt` (epoch 6) và bốn ảnh 00061, 00000, 00005, 00004 trong [bảng ví dụ](../stage5/attention_examples.csv). Với mỗi ảnh, script lấy gradient của logit lớp dự đoán tại đầu ra `stage3`, tính Grad-CAM trên lưới 8×8 rồi chia cho cực đại của bản đồ đó.
+
+Chạy `python -m scripts.report_gradcam --check` để so sánh từng byte với PDF hiện có mà không ghi đè. Dùng `--output duong/dan/gradcam.pdf` để lưu bản riêng. Khi đối chiếu, nên dùng các phiên bản trong [requirements.txt](../../requirements.txt) vì phiên bản Matplotlib và phông chữ có thể làm thay đổi tệp PDF.
+
+Nếu chỉ cần biên dịch PDF, các hình đã có trong `reports/final/figures`. Chạy `tectonic reports/final/Nhom15_DeTai03.tex` hoặc dùng XeLaTeX với BibTeX trong thư mục `reports/final`.
+
 ## Nguồn và cách đối chiếu
 
 [Cấu hình đối chứng](protocol.json), [120 bản ghi theo epoch](learning_curves.csv), [12 dòng tổng hợp theo mốc](validation_progress.csv) và hình trên được sao chép nguyên bản từ thư mục `accuracy-audit-e30-s0-p10-100/` trong gói Kaggle `accuracy-audit-e30-s0-p10-100-results.zip` (SHA-256 `9becfb83dec6dbbfa3d78f78f83b430b33a6b414da59834885317cdf32cf701e`).

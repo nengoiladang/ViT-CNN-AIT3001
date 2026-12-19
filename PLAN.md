@@ -34,7 +34,7 @@ So sánh Vision Transformer (ViT) và CNN khi thay đổi lượng dữ liệu h
 | TV1 | Cài đặt ViT và chạy thí nghiệm ViT | Tích hợp pipeline, trích xuất attention, viết phần phương pháp |
 | TV2 | Chuẩn bị dữ liệu, cài đặt ResNet và thí nghiệm data scaling | Chuẩn hóa quy trình huấn luyện, đo tài nguyên, viết phần thực nghiệm |
 | TV3 | Tổng hợp kết quả, phân tích attention và lỗi | Kiểm tra đánh giá, trực quan hóa, điều phối báo cáo và slide |
-| Cả nhóm | Đọc tài liệu, thống nhất thiết kế thí nghiệm | Rà soát báo cáo, hoàn thiện demo và tập thuyết trình |
+| Cả nhóm | Đọc tài liệu, thống nhất thiết kế thí nghiệm | Rà soát báo cáo, hoàn thiện slide và tập thuyết trình |
 
 ## 3. Tiến độ 3 tuần
 
@@ -45,7 +45,7 @@ So sánh Vision Transformer (ViT) và CNN khi thay đổi lượng dữ liệu h
 | **Tuần 1–2 — Ngày 6–9** | Cài đặt phương pháp chính | Tự cài ViT bằng PyTorch: patch embedding, positional embedding, class token, multi-head self-attention, MLP, residual và LayerNorm. Thử patch 4×4; điều chỉnh kích thước hai mô hình để số tham số chênh lệch không quá khoảng 10%. Kiểm tra khả năng học trên một tập rất nhỏ và chạy thử 10% dữ liệu. | TV1 chính; TV2 tích hợp pipeline; TV3 kiểm tra attention | ViT tự cài đặt hoạt động; bảng cấu hình và số tham số; hai mô hình dùng chung quy trình đánh giá. |
 | **Tuần 2 — Ngày 10–14** | Thí nghiệm, ablation, tinh chỉnh siêu tham số | Tinh chỉnh learning rate và weight decay với ngân sách tương đương cho hai mô hình. Chốt cấu hình rồi chạy 2 mô hình × 3 mức dữ liệu × 3 seed. Thực hiện ablation nhỏ, chẳng hạn ViT có/không positional embedding tại mức 10% và 100%. | TV1 phụ trách ViT; TV2 phụ trách CNN; TV3 tổng hợp | Bảng kết quả chính gồm 18 lượt chạy; accuracy trung bình ± độ lệch chuẩn; đường cong học; kết quả ablation. |
 | **Tuần 3 — Ngày 15–17** | Phần mở rộng, phân tích lỗi, trực quan hóa | Vẽ attention map trên ảnh dự đoán đúng và sai; có thể bổ sung Grad-CAM cho CNN. Phân tích confusion matrix, các lớp dễ nhầm, chênh lệch train–validation và ảnh hưởng của lượng dữ liệu. Chỉ thử thêm DeiT/Swin hoặc CIFAR-100 nếu thí nghiệm chính đã hoàn thành. | TV3 chính; TV1 hỗ trợ attention; TV2 hỗ trợ phân tích | Bộ hình trực quan; phân tích lỗi và inductive bias; kết quả mở rộng nếu có. |
-| **Tuần 3 — Ngày 18–21** | Hoàn thiện báo cáo, slide, demo | Ngày 18–19 viết và rà soát báo cáo; ngày 20 hoàn thiện slide và demo; ngày 21 chạy thử toàn bộ, tập thuyết trình và dự phòng sửa lỗi. Demo nhận ảnh, trả nhãn dự đoán, phân phối xác suất và attention map của ViT. | Cả nhóm | Báo cáo, slide, mã nguồn kèm README, cấu hình chạy, checkpoint và demo hoàn chỉnh. |
+| **Tuần 3 — Ngày 18–21** | Hoàn thiện báo cáo và slide | Ngày 18–19 viết và rà soát báo cáo. Ngày 20 hoàn thiện slide. Ngày 21 chạy thử toàn bộ, tập thuyết trình và dự phòng sửa lỗi. | Cả nhóm | Báo cáo, slide, mã nguồn kèm README, cấu hình chạy và checkpoint. |
 
 ## 4. Nguyên tắc thiết kế thí nghiệm
 
@@ -107,7 +107,6 @@ Kết quả Kaggle dùng checkpoint đã chọn trên validation để đánh gi
 - [x] Kết quả ablation positional embedding ở mức 10% và 100%.
 - [x] [Đối chứng 30 epoch](reports/supplementary/README.md) tại 10% và 100%, chỉ dùng validation ở seed 0 (mở rộng).
 - [x] [Nguồn báo cáo](reports/final/Nhom15_DeTai03.tex) giải thích phương pháp, thiết lập thí nghiệm, kết quả, inductive bias và giới hạn nghiên cứu.
-- [x] [Demo](demo/README.md) nhận ảnh, trả nhãn, phân phối xác suất và attention map của ViT.
 - [ ] Slide thuyết trình.
 
 ## 8. Ưu tiên và phương án dự phòng

@@ -1,36 +1,40 @@
+% !TeX program = xelatex
 \documentclass[11pt,a4paper]{article}
 \usepackage[final]{acl}
 \usepackage{fontspec}
-\setmainfont{Times New Roman}
-\setsansfont{Arial}
-\usepackage{graphicx,amsmath,booktabs}
-\makeatletter
-\renewcommand{\@seccntformat}[1]{\csname the#1\endcsname.\quad}
-\makeatother
-\renewcommand{\abstractname}{Tóm tắt}
-\renewcommand{\figurename}{Hình}
-\renewcommand{\tablename}{Bảng}
-\renewcommand{\refname}{Tài liệu tham khảo}
-\setlength{\emergencystretch}{2em}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+\usepackage{babel}
+\babelprovide[main,import,hyphenrules=nohyphenation]{vietnamese}
+\usepackage{graphicx,amsmath,booktabs,etoolbox}
+\addto\captionsvietnamese{%
+  \renewcommand{\abstractname}{Tóm tắt}%
+  \renewcommand{\figurename}{Hình}%
+  \renewcommand{\tablename}{Bảng}%
+  \renewcommand{\refname}{Tài liệu tham khảo}%
+}
 \title{So sánh Vision Transformer và ResNet trên CIFAR-10\\khi thay đổi lượng dữ liệu huấn luyện}
 \author{Nguyễn Quý Hải Đăng \\ MSV 24022283 \And Nguyễn Phúc Gia Bảo \\ MSV 24022265 \And Lê Minh Chiến \\ MSV 24022271}
 \begin{document}
 \maketitle
 \begin{abstract}
-Khi chỉ có một phần dữ liệu huấn luyện, Vision Transformer (ViT) và mạng tích chập khai thác ảnh nhỏ hiệu quả đến đâu? Chúng tôi so sánh ViT và ResNet-20 trên CIFAR-10 ở ba mức 4.500, 22.500 và 45.000 ảnh. Hai mô hình có số tham số chênh nhau 0,62\%, dùng cùng tập xác thực và được huấn luyện từ đầu trong sáu epoch với ba hạt giống ngẫu nhiên cho mỗi cấu hình. ResNet-20 đạt độ chính xác trung bình trên tập kiểm thử lần lượt là 42,20\%, 69,27\% và 75,60\%. ViT đạt 31,48\%, 44,19\% và 53,24\%. Khoảng cách lớn nhất xuất hiện ở mức 50\% dữ liệu. Khi bỏ mã hóa vị trí của ViT ở seed 0, độ chính xác giảm 2,08 điểm phần trăm trên tập nhỏ nhất và 9,09 điểm trên tập đầy đủ. Phân tích lỗi cho thấy cả hai mô hình còn nhầm giữa các lớp động vật. Kết quả phù hợp với lợi thế của tích chập trên ảnh nhỏ trong ngân sách huấn luyện ngắn, song chưa xác định được hiệu năng khi hai mô hình hội tụ.
+Nhóm thực hiện so sánh Vision Transformer (ViT) và ResNet-20 trong bài toán phân loại ảnh CIFAR-10 với 4.500, 22.500 và 45.000 ảnh huấn luyện. Hai mạng có số tham số chênh nhau 0,62\% và được huấn luyện từ đầu trong sáu epoch với ba seed. Độ chính xác kiểm thử trung bình của ResNet-20 lần lượt là 42,20\%, 69,27\% và 75,60\%. ViT đạt 31,48\%, 44,19\% và 53,24\%. Trên tập đầy đủ, vị trí đỉnh attention tầng cuối thay đổi mạnh giữa các seed. Ở seed 0, khi bỏ mã vị trí (positional embedding), độ chính xác kiểm thử của ViT giảm 9,09 điểm phần trăm. Cũng ở seed này, khi hoán vị các patch ảnh trên tập xác thực, ViT có mã vị trí đổi dự đoán trên 1.948 trong 5.000 ảnh, còn ViT không có mã vị trí giữ nguyên mọi dự đoán. Các kết quả cho thấy ViT khai thác bố cục ảnh khi có mã vị trí, nhưng chưa tách riêng được nguyên nhân tạo nên lợi thế của ResNet.
+Mã nguồn của dự án tại \url{https://github.com/nengoiladang/ViT-CNN-AIT3001}.
+
 \end{abstract}
 
 \section{Giới thiệu}
-Một ảnh CIFAR-10 chỉ có $32\times32$ điểm ảnh. ResNet kết hợp các điểm lân cận ngay từ lớp đầu, trong khi ViT chia ảnh thành các mảnh rồi học quan hệ giữa chúng. Khi số ảnh có nhãn giảm, khác biệt này có thể ảnh hưởng đến lượng thông tin mà mỗi mô hình học được trong cùng số lượt duyệt dữ liệu.
+Một ảnh CIFAR-10 chỉ có $32\times32$ điểm ảnh. ResNet kết hợp các điểm lân cận ngay từ lớp đầu, trong khi ViT chia ảnh thành các patch rồi học quan hệ giữa chúng. Khi số ảnh có nhãn giảm, khác biệt này có thể ảnh hưởng đến lượng thông tin mà mỗi mô hình học được trong cùng số lượt duyệt dữ liệu.
 
-Với mỗi ảnh RGB, mô hình trả về phân phối xác suất trên mười lớp và chọn lớp có xác suất lớn nhất. Chúng tôi khảo sát hai câu hỏi. Thứ nhất, khoảng cách về độ chính xác thay đổi thế nào khi tăng số ảnh? Thứ hai, thông tin vị trí đóng góp bao nhiêu vào kết quả của ViT trong các lượt chạy đã thực hiện?
+Với mỗi ảnh RGB, mô hình trả về phân phối xác suất trên mười lớp và chọn lớp có xác suất lớn nhất. Chúng tôi khảo sát hai câu hỏi. Thứ nhất, độ chính xác của mô hình thay đổi như thế nào khi tăng số lượng ảnh huấn luyện? Thứ hai, thông tin vị trí đóng góp bao nhiêu vào kết quả của ViT trong các lượt chạy đã thực hiện?
 
-Nhóm ghép cặp các lượt chạy theo tập ảnh và seed, điều chỉnh độ rộng ResNet để hai mô hình gần bằng nhau về số tham số và đánh giá trên cùng 10.000 ảnh. Bên cạnh kết quả tổng hợp, chúng tôi đối chiếu lỗi theo lớp, dự đoán trên từng ảnh và bản đồ attention.
+Nhóm chọn ResNet-20 làm mô hình cơ sở (baseline) và điều chỉnh số kênh để hai mạng có số tham số gần bằng nhau. Chúng tôi ghép cặp các lượt chạy theo tập ảnh và seed, rồi đánh giá trên cùng 10.000 ảnh kiểm thử. Nhóm phân tích lỗi theo lớp, đối chiếu attention của ViT qua ba seed và kiểm tra độ nhạy với bố cục bằng cách hoán vị các mảnh ảnh trên tập xác thực.
 
 \section{Nghiên cứu liên quan}
 \citet{he2016resnet} đề xuất học phần dư của phép biến đổi qua một nhánh tắt. Khi kích thước được giữ nguyên, tín hiệu đầu vào có thể truyền trực tiếp qua phép cộng. Nhóm sử dụng phiên bản đặt hàm kích hoạt sau phép cộng, khác với cách đặt trước các lớp có trọng số trong nghiên cứu tiếp theo của \citet{he2016identity}.
 
-\citet{dosovitskiy2021vit} biểu diễn ảnh thành chuỗi các mảnh để xử lý bằng Transformer. Trong CNN, tính cục bộ và việc dùng chung bộ lọc ở nhiều vị trí là những giả định có sẵn trong kiến trúc. ViT của nhóm sử dụng mã vị trí học được và cho phép các mảnh trao đổi thông tin ngay từ tầng attention đầu tiên. Thí nghiệm bỏ mã vị trí giúp khảo sát riêng thành phần này trong ViT.
+\citet{dosovitskiy2021vit} biểu diễn ảnh thành chuỗi các mảnh để xử lý bằng Transformer. Trên ImageNet, \citet{touvron2021deit} huấn luyện DeiT với Mixup và CutMix, đồng thời thử thêm một token để học từ mô hình giáo viên.
+
+\citet{hassani2021compact} so sánh ViT-Lite và Compact Convolutional Transformer (CCT) trên các tập con CIFAR-10 cân bằng theo lớp. Để tăng tính cục bộ khi dữ liệu ít, \citet{lee2021small} đề xuất dịch ảnh trước khi chia mảnh và điều chỉnh cơ chế tự chú ý.
 
 \section{Phương pháp}
 \begin{figure}[t]
@@ -51,24 +55,26 @@ Trung bình toàn cục & Token CLS
 \end{tabular}\\
 $\searrow$\hspace{0.38\linewidth}$\swarrow$\\
 \fbox{\strut Phân lớp tuyến tính $\to$ 10 logits}
-\caption{Hai đường xử lý độc lập. Mỗi mô hình có đầu phân lớp riêng và dùng cùng thứ tự nhãn.}
+\caption{Kiến trúc ResNet-20 và ViT. Hai mô hình có đầu phân lớp riêng và dùng cùng thứ tự nhãn.}
 \label{fig:model}
 \end{figure}
+Hình~\ref{fig:model} mô tả cách hai mô hinh biến đổi ảnh RGB thành mười điểm số phân lớp (logits).
+
 \subsection{ResNet-20}
 Lớp tích chập đầu tiên dùng bộ lọc $3\times3$, bước trượt 1 và giữ độ phân giải ảnh. Ba giai đoạn tiếp theo có lần lượt 14, 28 và 56 kênh. Mỗi giai đoạn gồm ba khối phần dư. Với đầu vào $x$, đầu ra của khối là
 \[
 y=\mathrm{ReLU}\big(F(x)+S(x)\big).
 \]
-Nhánh $F$ gồm hai phép tích chập $3\times3$, mỗi phép đi kèm chuẩn hóa theo lô và có ReLU ở giữa. Khi kích thước khớp, $S(x)=x$. Tại chỗ chuyển giai đoạn, nhánh tắt lấy mẫu cách một điểm theo hai chiều và đệm kênh bằng số 0 (Option A). Cách này không thêm trọng số. Sau bước lấy trung bình toàn cục, lớp tuyến tính ánh xạ 56 đặc trưng thành mười điểm số.
+Nhánh $F$ gồm hai phép tích chập $3\times3$, mỗi phép đi kèm chuẩn hóa theo lô (batch normalization) và có ReLU ở giữa. Khi kích thước khớp, $S(x)=x$. Tại chỗ chuyển giai đoạn, nhánh tắt lấy mẫu cách một điểm theo hai chiều và đệm kênh bằng số 0. Cách này không thêm trọng số. Sau bước lấy trung bình toàn cục, lớp tuyến tính ánh xạ 56 đặc trưng thành mười điểm số.
 
 \subsection{Vision Transformer}
 Mỗi ảnh được chia thành lưới $8\times8$ mảnh không chồng lấn. Mỗi mảnh được ánh xạ thành một vector 64 chiều. Nhóm ghép thêm token phân lớp CLS rồi cộng mã vị trí học được vào chuỗi 65 token.
 
-Bốn tầng encoder đều dùng bốn head, mỗi head có 16 chiều. Với các ma trận truy vấn, khóa và giá trị $Q,K,V$, đầu ra của một head là
+Bốn tầng encoder đều dùng cơ chế tự chú ý đa đầu \citep{vaswani2017attention} với bốn head, mỗi head có 16 chiều. Với các ma trận truy vấn, khóa và giá trị $Q,K,V$, đầu ra của một head là
 \[
 \mathrm{softmax}(QK^\top/\sqrt{16})V.
 \]
-Mỗi tầng kết hợp attention với mạng truyền thẳng có lớp ẩn 256 chiều, kết nối phần dư và LayerNorm. Mô hình dùng dropout 0,1. Đầu phân lớp nhận biểu diễn cuối của CLS.
+Mỗi tầng gồm cơ chế attention, mạng truyền thẳng với lớp ẩn 256 chiều, kết nối phần dư và LayerNorm. Mô hình dùng dropout 0,1. Đầu phân lớp nhận biểu diễn cuối của CLS.
 
 \subsection{Cài đặt và hàm mục tiêu}
 Nhóm tự xây dựng khối phần dư, nhánh tắt và các giai đoạn của ResNet, cùng phép nhúng mảnh ảnh, mã vị trí, attention đa head và encoder của ViT. PyTorch cung cấp các lớp cơ bản, phép tính tensor, đạo hàm tự động, bộ tối ưu và hàm mất mát. Nhóm dùng torchvision để đọc và biến đổi ảnh. Cả hai mạng đều khởi tạo từ đầu.
@@ -77,12 +83,13 @@ Với vector logits $z$ và nhãn đúng $y$, hàm mất mát cho một ảnh l�
 \[
 \ell(z,y)=-z_y+\log\sum_{k=1}^{10}\exp(z_k).
 \]
-Vòng lặp dùng chung truyền logits trực tiếp vào CrossEntropyLoss. Khi xuất dự đoán, softmax chuyển logits thành xác suất. ResNet có 206.776 tham số huấn luyện được, ít hơn ViT (208.074) đúng 1.298 tham số.
+Khi huấn luyện, cả hai mạng đều truyền logits trực tiếp vào hàm CrossEntropyLoss. Khi dự đoán, softmax chuyển logits thành xác suất. ResNet có 206.776 tham số huấn luyện được, ít hơn ViT (208.074) đúng 1.298 tham số.
 
 \section{Thực nghiệm}
 \subsection{Chia tập và tiền xử lý}
-CIFAR-10 gồm 60.000 ảnh thuộc mười lớp \citep{cifar10website}. Từ 50.000 ảnh huấn luyện gốc, nhóm lấy ngẫu nhiên 500 ảnh mỗi lớp với seed 42 để tạo tập xác thực cố định. Tập kiểm thử chính thức gồm 10.000 ảnh được giữ riêng. Các tỷ lệ trong Bảng~\ref{tab:data} tính trên 45.000 ảnh còn lại.
-\begin{table}[h]
+CIFAR-10 gồm 60.000 ảnh thuộc mười lớp \citep{cifar10website}. Nhóm giữ riêng 10.000 ảnh kiểm thử. Từ 50.000 ảnh huấn luyện gốc, nhóm lấy ngẫu nhiên 500 ảnh mỗi lớp với seed 42 để tạo tập xác thực cố định. Các tỷ lệ trong Bảng~\ref{tab:data} tính trên 45.000 ảnh còn lại.
+
+\begin{table}[ht]
 \centering
 \begin{tabular}{lrrr}
 \toprule
@@ -103,7 +110,7 @@ Khi huấn luyện, nhóm đệm bốn điểm ảnh, cắt ngẫu nhiên về $
 \centering
 \begin{tabular}{llrrrrrr}
 \toprule
-Tập train & Mô hình & Seed 0 & Seed 1 & Seed 2 & Test trung bình $\pm$ SD & Xác thực & Giây\\\midrule
+Dữ liệu & Mô hình & Seed 0 & Seed 1 & Seed 2 & Kiểm thử (TB $\pm$ SD) & Xác thực & Giây\\\midrule
 10\% & ResNet-20 & 40,10 & 42,44 & 44,06 & $\mathbf{42{,}20}\pm1{,}99$ &42,43&14,45\\
 & ViT &31,15&30,48&32,82&$31{,}48\pm1{,}21$&30,85&14,35\\\midrule
 50\% & ResNet-20 &68,66&70,19&68,97&$\mathbf{69{,}27}\pm0{,}81$&69,35&69,86\\
@@ -111,22 +118,26 @@ Tập train & Mô hình & Seed 0 & Seed 1 & Seed 2 & Test trung bình $\pm$ SD &
 100\% & ResNet-20 &77,81&72,95&76,05&$\mathbf{75{,}60}\pm2{,}46$&76,29&138,09\\
 & ViT &53,11&52,45&54,17&$53{,}24\pm0{,}87$&52,94&141,04\\\bottomrule
 \end{tabular}
-\caption{Kết quả 18 lượt chính. Ba cột seed ghi độ chính xác kiểm thử (\%). Cột xác thực ghi trung bình (\%) của các checkpoint được chọn. Số in đậm là trung bình kiểm thử cao hơn trong từng cặp.}
+\caption{Kết quả 18 lượt chạy qua ba seed. Hai cột cuối ghi độ chính xác xác thực trung bình (\%) và thời gian huấn luyện trung bình mỗi lượt.}
 \label{tab:main}
 \end{table*}
 \subsection{Chọn cấu hình và đánh giá}
-Nhóm thử bốn tổ hợp tốc độ học và hệ số suy giảm trọng số cho mỗi kiến trúc. Mỗi ứng viên dùng 10\% dữ liệu, seed lấy mẫu 0, seed huấn luyện 17, lô 64 ảnh và ba epoch. ResNet thử tốc độ học 0,025 hoặc 0,05 với hệ số suy giảm 0,0001 hoặc 0,0005. ViT thử 0,0003 hoặc 0,001 với hệ số 0,01 hoặc 0,05.
+Nhóm thử bốn tổ hợp tốc độ học và hệ số suy giảm trọng số cho mỗi kiến trúc. Mỗi ứng viên dùng 10\% dữ liệu, seed lấy mẫu 0, seed huấn luyện 17, lô 64 ảnh và ba epoch. ResNet thử tốc độ học (learning rate) 0,025 hoặc 0,05 với hệ số suy giảm (weight decay) 0,0001 hoặc 0,0005. ViT thử tốc độ học 0,0003 hoặc 0,001 với hệ số suy giảm 0,01 hoặc 0,05.
 
-Cấu hình tốt nhất trên tập xác thực đạt 35,42\% với ResNet và 27,14\% với ViT. Nhóm khóa cấu hình trước khi chạy chính. ResNet dùng SGD với tốc độ học 0,05, động lượng 0,9 và hệ số suy giảm 0,0001. ViT dùng AdamW với tốc độ học 0,001 và hệ số suy giảm 0,05.
+Cấu hình tốt nhất trên tập xác thực đạt 35,42\% với ResNet và 27,14\% với ViT. Nhóm khóa cấu hình trước khi chạy chính. ResNet dùng SGD với tốc độ học 0,05, động lượng 0,9 và hệ số suy giảm 0,0001. ViT dùng AdamW \citep{loshchilov2019adamw} với tốc độ học 0,001 và hệ số suy giảm 0,05.
 
 Mỗi lượt chính bắt đầu từ trọng số mới và chạy sáu epoch với lô 64 ảnh. Nhóm giữ checkpoint có độ chính xác xác thực cao nhất, chọn epoch sớm hơn nếu bằng nhau. Tám lượt tinh chỉnh, 18 lượt chính và hai lượt bỏ mã vị trí đều chạy trên GPU Tesla T4 của Kaggle với PyTorch 2.11.0+cu130. Sau huấn luyện, nhóm dùng PyTorch 2.14.0 trên CPU để chấm 20 checkpoint đã chọn.
 
 Độ chính xác top-1 là tỷ lệ ảnh có lớp nhận điểm số lớn nhất trùng với nhãn thật. Nhóm báo cáo trung bình và độ lệch chuẩn mẫu qua ba seed. Thời gian chỉ gồm các lô huấn luyện, tính trung bình cho một lượt.
 
-
-
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/test_accuracy.pdf}
+\caption{Độ chính xác kiểm thử theo lượng dữ liệu. Các điểm và thanh sai số biểu diễn trung bình và độ lệch chuẩn mẫu qua ba seed.}
+\label{fig:scaling}
+\end{figure}
 \subsection{Kết quả chính}
-ResNet dự đoán chính xác hơn ViT ở cả chín cặp cùng seed và mức dữ liệu (Bảng~\ref{tab:main}). Từ 10\% lên 50\%, ResNet tăng 27,07 điểm phần trăm, còn ViT tăng 12,71 điểm. Khoảng cách vì thế mở rộng từ 10,72 lên 25,08 điểm.
+ResNet dự đoán chính xác hơn ViT ở cả 9 cặp cùng seed và mức dữ liệu (Bảng~\ref{tab:main}). Từ 10\% lên 50\%, ResNet tăng 27,07 điểm phần trăm, còn ViT tăng 12,71 điểm. Khoảng cách vì thế mở rộng từ 10,72 lên 25,08 điểm (Hình~\ref{fig:scaling}).
 
 Khi tăng tiếp lên 100\%, ViT cải thiện 9,05 điểm, nhiều hơn mức 6,33 điểm của ResNet. Khoảng cách thu hẹp còn 22,36 điểm. Đây cũng là mức ResNet dao động mạnh nhất giữa các seed, từ 72,95\% đến 77,81\%. Ở cùng mức dữ liệu, thời gian huấn luyện trung bình của hai mạng gần nhau. Với toàn bộ tập huấn luyện, ResNet mất 138,09 giây và ViT mất 141,04 giây.
 
@@ -134,8 +145,8 @@ Mức thu hẹp trung bình 2,72 điểm phụ thuộc nhiều vào seed 1. Khi 
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=.96\textwidth,height=.34\textheight,keepaspectratio]{../stage4-kaggle/learning_curves.png}
-\caption{Độ chính xác và mất mát theo epoch ở ba mức dữ liệu. Các đường tổng hợp 108 bản ghi theo epoch của 18 lượt chính.}
+\includegraphics[width=\textwidth]{figures/learning_curves.pdf}
+\caption{Độ chính xác và mất mát theo epoch, trung bình qua ba seed. Dải màu thể hiện $\pm1$ độ lệch chuẩn mẫu trên tập xác thực.}
 \label{fig:curve}
 \end{figure*}
 
@@ -144,17 +155,15 @@ Mức thu hẹp trung bình 2,72 điểm phụ thuộc nhiều vào seed 1. Khi 
 
 \begin{table}[t]
 \centering
-\small
-\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}llrrr@{}}
 \toprule
-Tập train & Mô hình & 6 & 15 & 30\\\midrule
+Dữ liệu & Mô hình & 6 & 15 & 30\\\midrule
 10\% & ResNet-20 & 40,90 & 56,12 & 66,10\\
      & ViT       & 30,38 & 36,60 & 43,88\\\midrule
 100\% & ResNet-20 & 78,20 & 83,18 & 85,10\\
       & ViT       & 52,48 & 64,02 & 68,70\\\bottomrule
 \end{tabular}
-\caption{Độ chính xác xác thực cao nhất (\%) từ đầu lượt chạy đến từng mốc 6, 15 và 30 epoch, chỉ với seed 0. Ba mốc trên mỗi hàng lấy từ cùng một lượt.}
+\caption{Độ chính xác xác thực cao nhất (\%) từ đầu lượt chạy đến từng mốc 6, 15 và 30 epochvới seed 0. Ba mốc trên mỗi hàng lấy từ cùng một lượt.}
 \label{tab:duration}
 \end{table}
 
@@ -166,15 +175,15 @@ Từ mốc 6 đến 30 epoch (Bảng~\ref{tab:duration}), ở mức 10\% dữ li
 
 Ở epoch thứ sáu, ViT trên tập đầy đủ đạt 49,96\% khi huấn luyện và 52,94\% khi xác thực. Trong lúc huấn luyện, ảnh được biến đổi ngẫu nhiên, dropout hoạt động và trọng số thay đổi sau mỗi lô. Điểm xác thực dùng trọng số cố định cuối epoch. Do đó, so sánh trực tiếp hai số đo này dễ dẫn đến nhận định sai về khả năng khái quát.
 
-Nhóm đánh giá lại cả hai tập bằng cùng checkpoint, tắt dropout, dùng thống kê BatchNorm đã học và chỉ chuẩn hóa ảnh. Khi đó ViT đạt 53,98\% trên tập huấn luyện đầy đủ và 52,94\% trên tập xác thực. Chênh lệch trung bình trong sáu cấu hình chỉ từ 0,63 đến 1,41 điểm phần trăm. ViT còn dự đoán sai nhiều ngay trên ảnh đã học. Điều này cho thấy khả năng khớp dữ liệu trong sáu epoch là một hạn chế đáng chú ý.
+Nhóm dùng cùng một checkpoint để đánh giá lại cả hai tập, tắt dropout, sử dụng trung bình và phương sai BatchNorm tích lũy trong quá trình huấn luyện và chỉ chuẩn hóa ảnh. Khi đó ViT đạt 53,98\% trên tập huấn luyện đầy đủ và 52,94\% trên tập xác thực. Chênh lệch trung bình trong 6 cấu hình chỉ từ 0,63 đến 1,41 điểm phần trăm. ViT còn dự đoán sai nhiều ngay trên ảnh đã học. Điều này cho thấy khả năng khớp dữ liệu trong sáu epoch là một hạn chế đáng chú ý.
 
 \subsection{Vai trò của mã vị trí}
-Nhóm giữ nguyên ảnh, seed 0, khởi tạo của các trọng số chung, bộ tối ưu, kích thước lô và số epoch. Việc bỏ mã vị trí làm giảm $65\times64=4.160$ tham số, còn 203.914. Mỗi biến thể dùng cùng quy tắc chọn checkpoint.
-\begin{table}[h]
+Hai biến thể dùng cùng ảnh, seed 0, khởi tạo các trọng số chung, bộ tối ưu, kích thước lô, số epoch và quy tắc chọn checkpoint. Bỏ mã vị trí giảm $65\times64=4.160$ tham số, còn 203.914.
+\begin{table}[ht]
 \centering
 \begin{tabular}{lrrr}
 \toprule
-Tập train & Có mã & Bỏ mã & Chênh lệch\\\midrule
+Dữ liệu & Có mã & Bỏ mã & Chênh lệch\\\midrule
 10\% &31,15&29,07&$+2{,}08$\\
 100\% &53,11&44,02&$+9{,}09$\\\bottomrule
 \end{tabular}
@@ -182,70 +191,203 @@ Tập train & Có mã & Bỏ mã & Chênh lệch\\\midrule
 \label{tab:ab}
 \end{table}
 
-Với mã vị trí, ViT nhận đúng thêm 208 ảnh trên cấu hình 10\% và 909 ảnh trên cấu hình 100\% (Bảng~\ref{tab:ab}). Kết quả xác thực cũng tăng từ 28,54\% lên 30,38\% và từ 44,58\% lên 52,48\%. Hai cặp chạy cho thấy lợi ích của thông tin vị trí ở seed đã khảo sát. Số lần lặp chưa đủ để đo độ ổn định của mức tăng này.
+Với mã vị trí, ViT nhận đúng thêm 208 ảnh trên cấu hình 10\% và 909 ảnh trên cấu hình 100\% (Bảng~\ref{tab:ab}). Kết quả xác thực cũng tăng từ 28,54\% lên 30,38\% và từ 44,58\% lên 52,48\%. Mức tăng này cần được kiểm tra thêm ở các seed khác. Trên CIFAR-10, \citet[bảng~7]{hassani2021compact} ghi nhận độ chính xác giảm 7,25 điểm phần trăm ở ViT-Lite-7/8 và 0,21 điểm ở CCT-7/7 khi bỏ mã vị trí học được.
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=.98\textwidth,height=.32\textheight,keepaspectratio]{../stage5/confusion_100.png}
-\caption{Ma trận nhầm lẫn trên tập kiểm thử khi dùng 100\% dữ liệu huấn luyện. Các ô ngoài đường chéo cho thấy những cặp lớp hai mô hình thường nhầm.}
-\label{fig:errors}
+\includegraphics[width=\textwidth]{figures/class_recall.pdf}
+\caption{Recall trên tập kiểm thử (\%) theo lớp và quy mô tập huấn luyện. Mỗi điểm là trung bình qua ba seed. Thanh ngang thể hiện $\pm1$ độ lệch chuẩn mẫu. Ở mức 10\%, recall của ResNet trên lớp chó dao động mạnh nhất.}
+\label{fig:recall}
 \end{figure*}
 \subsection{Lỗi theo lớp}
-Recall của một lớp là tỷ lệ ảnh thật thuộc lớp đó được nhận diện đúng. Khi sử dụng toàn bộ dữ liệu, ResNet có recall trung bình cao hơn ViT ở cả mười lớp. Sự cải thiện theo lượng dữ liệu cũng khác nhau theo lớp. Recall của ResNet trên ảnh hươu tăng từ 17,17\% lên 61,90\% rồi 80,20\%. Với ViT, recall trên ảnh mèo lần lượt là 4,87\%, 18,33\% và 29,87\%.
+Recall của một lớp là tỷ lệ ảnh thật thuộc lớp đó được nhận diện đúng. Ở mức 10\%, ViT có recall trung bình cao hơn ResNet ở ba lớp máy bay, hươu và chó. Khi dùng toàn bộ dữ liệu, ResNet dẫn ở cả mười lớp (Hình~\ref{fig:recall}). Trên ảnh hươu, recall của ResNet tăng từ 17,17\% lên 61,90\% rồi 80,20\%. Với ViT, recall trên ảnh mèo lần lượt là 4,87\%, 18,33\% và 29,87\%.
 
-Hình~\ref{fig:errors} cho thấy hướng nhầm lẫn đáng chú ý giữa mèo và chó. Trên tập đầy đủ, ViT nhận 20,37\% ảnh mèo thành chó và 17,43\% ảnh chó thành mèo. ResNet nhầm chó thành mèo nhiều hơn chiều ngược lại. ViT còn nhận 17,37\% ảnh hươu thành ếch và 16,50\% thành chim. Vì thế, mức tăng độ chính xác chung vẫn đi kèm những nhóm lỗi tập trung ở các lớp động vật.
+Hai ma trận trong Phụ lục~\ref{app:confusion} cho thấy hướng nhầm lẫn giữa mèo và chó. Khi dùng toàn bộ dữ liệu, ViT nhận 20,37\% ảnh mèo thành chó và 17,43\% ảnh chó thành mèo. Ở ResNet, chiều chó thành mèo chiếm 20,27\%, gần gấp đôi chiều ngược lại (10,97\%). ViT còn nhận 17,37\% ảnh hươu thành ếch và 16,50\% thành chim.
 
 \subsection{Độ bất ổn theo lớp và seed}
-Ở mức 10\%, recall trên 1.000 ảnh chó của ResNet lần lượt là 12,60\%, 57,40\% và 7,50\% cho seed 0, 1 và 2. Độ lệch chuẩn mẫu lên tới 27,46 điểm phần trăm, trong khi độ lệch chuẩn của độ chính xác toàn tập chỉ là 1,99 điểm. Ở mức này, thay đổi seed đồng thời thay đổi tập ảnh huấn luyện và quá trình tối ưu nên chưa tách được đóng góp của từng yếu tố.
+Ở mức 10\%, recall trên 1.000 ảnh chó của ResNet lần lượt là 12,60\%, 57,40\% và 7,50\% cho seed 0, 1 và 2. Độ lệch chuẩn mẫu lên tới 27,46 điểm phần trăm, trong khi độ lệch chuẩn của độ chính xác toàn tập chỉ là 1,99 điểm. Khi đổi seed, cả tập con và quá trình tối ưu đều thay đổi.
 
 Với ViT ở cùng mức dữ liệu, recall mèo lần lượt là 5,60\%, 8,50\% và 0,50\%. Seed 2 đạt độ chính xác kiểm thử cao nhất trong ba lượt ViT (32,82\%) nhưng chỉ gán nhãn mèo 23 lần trên 10.000 ảnh, trong đó đúng 5 ảnh. Điểm tổng hợp cao nhất vì vậy vẫn có thể đi kèm khả năng nhận diện rất kém ở một lớp.
 
 Hiện tượng này cũng xuất hiện trên tập xác thực. Ở epoch 5 của ViT 10\%, seed 2, mô hình nhận đúng 2 trong 500 ảnh mèo và 271 trong 500 ảnh chó. Sang epoch 6, hai con số chuyển thành 39 và 21. Độ chính xác xác thực giảm từ 32,12\% xuống 27,52\%. Theo quy tắc chọn đã định, nhóm giữ checkpoint ở epoch 5.
 
-\subsection{Đối chiếu dự đoán và attention}
-Với ViT dùng 100\% dữ liệu và seed 0, nhóm lấy ảnh có chỉ số kiểm thử nhỏ nhất trong từng lớp cho hai trường hợp dự đoán đúng và sai. Mỗi nhóm gồm mười ảnh. Nhóm đối chiếu dự đoán của ResNet trên chính các ảnh đó.
-
-Bản đồ cuối tầng lấy trọng số từ CLS đến 64 mảnh và trung bình qua bốn head. Để tổng hợp thông tin qua các tầng, nhóm dùng attention rollout \citep{abnar2020}. Với mỗi tầng, nhóm lấy trung bình các head, cộng ma trận đơn vị để tính đến nhánh tắt rồi chuẩn hóa từng hàng. Nhóm nhân các ma trận từ tầng cuối về tầng đầu, lấy hàng CLS và chuẩn hóa trọng số trên 64 mảnh về tổng 1. Hình~\ref{fig:att} trình bày hai cách đọc trên cùng lưới $8\times8$.
-
-Trong 20 ảnh, attention tầng cuối đạt cực đại ở hàng dưới cùng của lưới trên 12 ảnh, còn rollout chỉ có bốn trường hợp như vậy. Ở ảnh 00004, vùng sáng của rollout nằm quanh thân ếch nhưng ViT vẫn dự đoán là hươu. Mức tập trung trên vật thể vì thế chưa đảm bảo dự đoán đúng.
-
-Ở ảnh 00000, ViT nhầm mèo thành chó với xác suất 54,0\%, trong khi ResNet nhận đúng mèo với 58,2\%. Ở ảnh 00061, ViT nhận đúng mèo với 37,2\%, còn ResNet dự đoán chó với xác suất 93,4\%. Hai trường hợp này cho thấy mô hình có độ chính xác trung bình cao hơn vẫn có thể rất tự tin khi dự đoán sai. Ở ảnh 00003, cả hai đều nhầm máy bay thành tàu, với xác suất 67,6\% ở ViT và 89,3\% ở ResNet.
-
 \begin{figure*}[t]
 \centering
-\includegraphics[width=.98\textwidth,height=.42\textheight,keepaspectratio]{../stage5/attention_correct.png}\par\medskip
-\includegraphics[width=.98\textwidth,height=.42\textheight,keepaspectratio]{../stage5/attention_errors.png}
-\caption{ViT dự đoán đúng (trên) và sai (dưới) trên 20 ảnh đã chọn. Mỗi nhóm trình bày ảnh gốc, attention từ CLS ở tầng cuối và rollout qua bốn tầng. Mỗi phương pháp dùng chung thang màu cho các ảnh.}
+\includegraphics[width=\textwidth]{figures/attention_pairs.pdf}
+\caption{Hai cặp ảnh mèo và ếch ở mức 100\% dữ liệu, seed 0. Trong mỗi cặp, ViT nhận đúng ảnh trên và nhầm ảnh dưới. Cột thứ tư phủ rollout lên ảnh gốc. Hai cột cuối ghi dự đoán và xác suất của lớp được chọn, với nhãn đúng in đậm. Mỗi phương pháp dùng một thang màu cố định cho cả 20 ảnh ở Phụ lục~\ref{app:attention}.}
 \label{fig:att}
 \end{figure*}
 
-\subsection{Vai trò của thiên kiến quy nạp}
-Các bộ lọc tích chập dùng chung trọng số để nhận dạng cấu trúc cục bộ ở nhiều vị trí. Lợi thế của ResNet ở mức 4.500 ảnh phù hợp với giả thuyết rằng đặc tính này hữu ích trên ảnh nhỏ khi số lượt học hạn chế. Tuy nhiên, khoảng cách lớn nhất nằm ở 22.500 ảnh. Kết quả không cho thấy lợi thế của ResNet giảm đều khi tăng lượng dữ liệu.
+\subsection{Attention của ViT qua ba seed}
+\label{sec:attention}
+Nhóm dùng ba checkpoint ViT đã học trên cùng 45.000 ảnh. Khi trích xuất attention trên 10.000 ảnh kiểm thử, dự đoán khớp từng ảnh với kết quả đã lưu của cả ba seed.
 
-Thí nghiệm mã vị trí bổ sung bằng chứng rằng quan hệ không gian có ích cho ViT. Phép thử này chỉ thay đổi một thành phần trong ViT, do đó chưa thể quy toàn bộ khác biệt giữa hai kiến trúc cho thiên kiến quy nạp.
+\paragraph{CLS và rollout.}
+Gọi $A_\ell$ là ma trận attention trung bình của bốn head ở tầng $\ell$. Bản đồ tầng cuối lấy hàng CLS của $A_4$. Để xét cả bốn tầng, nhóm tính attention rollout theo \citet{abnar2020}. Nhóm cộng ma trận đơn vị để tính đến nhánh tắt rồi chuẩn hóa từng hàng. Vì mỗi hàng của $A_\ell$ có tổng bằng 1, ta có
+\[
+  B_\ell=\frac{A_\ell+I}{2},\qquad
+  R=B_4 B_3 B_2 B_1.
+\]
+Với cả $A_4$ và $R$, nhóm lấy hàng CLS, bỏ cột CLS, chuẩn hóa 64 trọng số còn lại về tổng 1 và xếp thành lưới $8\times8$ theo vị trí các mảnh. Trên mỗi bản đồ, nhóm ghi lại hàng chứa đỉnh attention, tức mảnh có trọng số lớn nhất.
+
+\begin{table*}[t]
+\centering
+\begin{tabular}{@{}crr rrr rrr@{}}
+\toprule
+& \multicolumn{2}{c}{Số ảnh} & \multicolumn{3}{c}{CLS tầng cuối (\%)} & \multicolumn{3}{c}{Rollout (\%)}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}\cmidrule(l){7-9}
+Seed & Đúng & Sai & Tất cả & Đúng & Sai & Tất cả & Đúng & Sai\\\midrule
+0 & 5.311 & 4.689 & 63,92 & 65,41 & 62,23 & 8,90 & 9,26 & 8,49\\
+1 & 5.245 & 4.755 & 25,26 & 28,79 & 21,37 & 6,96 & 7,17 & 6,73\\
+2 & 5.417 & 4.583 & 8,40 & 9,05 & 7,64 & 6,17 & 6,02 & 6,35\\\bottomrule
+\end{tabular}
+\caption{Tỷ lệ ảnh có đỉnh attention ở hàng thứ tám, tức hàng dưới cùng. Cột “Tất cả” dùng 10.000 ảnh kiểm thử làm mẫu số. Hai cột “Đúng” và “Sai” dùng số ảnh tương ứng ở đầu mỗi hàng, theo dự đoán của ViT ở seed đó.}
+\label{tab:attention}
+\end{table*}
+
+\paragraph{Ảnh đúng và ảnh sai.}
+Với ViT seed 0, nhóm lấy ảnh đầu tiên theo chỉ số của mỗi lớp cho từng trường hợp dự đoán đúng và sai. Cả hai nhóm đều có 6/10 ảnh đạt đỉnh ở hàng cuối với CLS và 2/10 với rollout. Tính chung, đỉnh rollout nằm ở hàng cuối trên 4/20 ảnh minh họa (20\%), cao hơn tỷ lệ 8,90\% trên toàn tập kiểm thử của seed 0. Vì vậy, nhóm dùng các ảnh này để phân tích từng dự đoán và dùng đủ 10.000 ảnh để so sánh giữa các seed.
+
+Ở ảnh 00061, ViT nhận đúng mèo với xác suất 37,2\%, còn ResNet dự đoán chó với xác suất 93,4\% (Hình~\ref{fig:att}). Ở ảnh 00000, ViT nhầm mèo thành chó trong khi ResNet nhận đúng. Ở ảnh 00004, đỉnh rollout gần giữa thân ếch dù ViT đoán hươu. Vùng sáng trên vật thể chưa bảo đảm dự đoán đúng.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/gradcam.pdf}
+\caption{Grad-CAM của ResNet-20 trên bốn ảnh ở Hình~\ref{fig:att}. Mỗi cột gồm ảnh gốc, bản đồ và nhãn dự đoán. Nhãn đúng in đậm. Mỗi bản đồ được chia cho giá trị lớn nhất của chính nó.}
+\label{fig:gradcam}
+\end{figure}
+
+\paragraph{Grad-CAM của ResNet-20.}
+Với mỗi ảnh ở Hình~\ref{fig:att}, nhóm tính Grad-CAM \citep{selvaraju2017gradcam} cho lớp mà ResNet dự đoán ở seed 0. Tại đầu ra khối phần dư cuối, nhóm lấy trung bình gradient của logit lớp đó trên lưới $8\times8$ của từng kênh. Nhóm dùng 56 giá trị này làm trọng số để cộng các kênh rồi áp dụng ReLU.
+
+Trên hai ảnh mèo 00061 và 00000, Grad-CAM đạt đỉnh ở cột thứ tư, lần lượt tại hàng thứ ba và thứ tư (Hình~\ref{fig:gradcam}). ResNet chỉ nhận đúng ảnh thứ hai. Grad-CAM gắn với điểm số của lớp dự đoán, còn rollout mô tả cách thông tin truyền đến CLS. Vì vậy, nhóm chỉ so sánh vị trí các vùng nổi bật.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/mean_attention.pdf}
+\caption{Trọng số trung bình tại từng vị trí trên 10.000 ảnh kiểm thử. Sáu bản đồ dùng chung thang màu. Nếu phân bố đều, mỗi ô nhận khoảng 1,56\% tổng trọng số.}
+\label{fig:meanattention}
+\end{figure}
+
+\paragraph{Độ ổn định trên toàn tập kiểm thử.}
+Tỷ lệ đỉnh CLS ở hàng cuối lần lượt là 63,92\%, 25,26\% và 8,40\% (Bảng~\ref{tab:attention}). Ở seed 2, hàng thứ ba từ trên xuống có nhiều đỉnh nhất (22,84\%). Xu hướng tập trung ở mép dưới vì vậy phụ thuộc vào seed.
+
+Với rollout, hai hàng giữa (4 và 5) chứa đỉnh trên 53,11\%, 46,70\% và 58,37\% số ảnh. Tỷ lệ đỉnh ở hàng cuối dao động từ 6,17\% đến 8,90\% và chênh dưới một điểm phần trăm giữa nhóm đúng và sai ở từng seed. Với CLS ở seed 1, mức chênh là 7,42 điểm. Chênh lệch này có thể chịu ảnh hưởng của tỷ lệ từng lớp trong hai nhóm.
+
+Hình~\ref{fig:meanattention} biểu diễn trọng số trung bình từng ô. Ở seed 0, hàng cuối chứa đỉnh CLS trên 63,92\% số ảnh nhưng chỉ nhận trung bình 33,24\% tổng trọng số. Ở hai seed còn lại, hàng này nhận 22,91\% và 10,60\%. Với rollout, ba giá trị gần nhau hơn, lần lượt là 12,74\%, 13,20\% và 12,78\%.
+
+\subsection{Vai trò của thiên kiến quy nạp}
+\label{sec:bias}
+Thiên kiến quy nạp (\textit{inductive bias}) thể hiện ở các giả định sẵn có về cấu trúc ảnh. ResNet dùng chung bộ lọc $3\times3$ ở nhiều vị trí và kết hợp thông tin lân cận qua nhiều lớp. ViT của nhóm dùng chung phép chiếu cho từng mảnh $4\times4$ và cho phép mọi mảnh tương tác từ tầng attention đầu. Để kết hợp thông tin ở hai phía biên mảnh ngay khi tạo token, CCT dùng tích chập \citep{hassani2021compact}, còn \citet{lee2021small} ghép ảnh gốc với các bản dịch chuyển.
+
+ResNet dẫn 10,72 điểm phần trăm ở mức 4.500 ảnh, phù hợp với giả thuyết bộ lọc cục bộ giúp học hiệu quả khi ít dữ liệu. Lợi thế này lớn nhất ở mức 22.500 ảnh nên không giảm đều khi tăng số ảnh.
+
+\begin{figure}[!b]
+\centering
+\includegraphics[width=\linewidth]{figures/permutation.pdf}
+\caption{Ba ảnh xác thực trước và sau khi áp dụng cùng một hoán vị. Các điểm ảnh trong mỗi mảnh giữ nguyên vị trí tương đối.}
+\label{fig:permutation}
+\end{figure}
+
+\paragraph{Hoán vị mảnh ảnh.}
+Nhóm giữ cố định ba checkpoint học trên 45.000 ảnh với seed 0. Theo cùng quy tắc chọn checkpoint, ResNet và ViT có mã vị trí dùng epoch 6, còn ViT bỏ mã vị trí dùng epoch 5. Nhóm đánh giá từng mô hình trên 5.000 ảnh xác thực trước và sau hoán vị (Hình~\ref{fig:permutation}).
+
+Mỗi ảnh được chia thành 64 mảnh $4\times4$ không chồng lấn, đánh số theo hàng. Nhóm tạo một hoán vị bằng \texttt{torch.randperm} với seed 42 và dùng chung cho mọi ảnh, mọi mô hình. Nhãn gốc dùng để tính độ chính xác ở cả hai lần chạy.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Mô hình & Gốc & Hoán vị & Đổi nhãn\\\midrule
+ResNet-20 & 78,20 & 18,72 & 3.977\\
+ViT có mã & 52,48 & 41,00 & 1.948\\
+ViT bỏ mã & 44,58 & 44,58 & 0\\\bottomrule
+\end{tabular}
+\caption{Độ chính xác xác thực (\%) trước và sau hoán vị. Cột cuối đếm số ảnh có nhãn dự đoán thay đổi, kể cả khi cả hai nhãn đều sai.}
+\label{tab:permutation}
+\end{table}
+
+\paragraph{Vai trò của vị trí.}
+Sau hoán vị, độ chính xác của ResNet giảm 59,48 điểm phần trăm, còn ViT có mã vị trí giảm 11,48 điểm (Bảng~\ref{tab:permutation}). ViT bỏ mã vị trí giữ nguyên dự đoán trên cả 5.000 ảnh. Sai khác tuyệt đối lớn nhất giữa các logits trước và sau hoán vị chỉ khoảng $1{,}67\times10^{-6}$.
+
+Khi bỏ mã vị trí, hoán vị các mảnh chỉ đổi thứ tự các token ảnh. Ở hàng CLS, mỗi trọng số attention di chuyển cùng vector giá trị tương ứng. Theo công thức của \citet{vaswani2017attention}, tổng có trọng số này giữ nguyên trong giới hạn sai số làm tròn. Các lớp chuẩn hóa và mạng truyền thẳng xử lý từng token như nhau. Vì vậy, ở mỗi tầng, biểu diễn CLS bất biến với phép hoán vị. Khi có mã vị trí, mảnh chuyển sang ô khác sẽ được cộng với một vector vị trí khác.
+
+Thí nghiệm bỏ mã vị trí ở Bảng~\ref{tab:ab} đo lợi ích của việc học vị trí trên ảnh nguyên vẹn. Phép hoán vị đo độ nhạy của mô hình đã học khi thay đổi bố cục. Ở ResNet, phép thử còn làm gián đoạn các đường nét đi qua biên mảnh. Vì vậy, mức giảm lớn của ResNet phù hợp với việc mạng khai thác cấu trúc lân cận, song chưa tách được ảnh hưởng của đường biên và bố cục toàn ảnh.
 
 \section{Kết luận}
-Trong sáu epoch, ResNet-20 vượt ViT ở cả ba mức dữ liệu với số tham số và thời gian huấn luyện gần nhau. Trên 45.000 ảnh, hai mô hình đạt lần lượt 75,60\% và 53,24\% trên tập kiểm thử. ViT cải thiện nhiều hơn khi chuyển từ một nửa sang toàn bộ dữ liệu, song mức cải thiện tương đối thay đổi mạnh theo seed. Trong đối chứng 30 epoch với seed 0, huấn luyện lâu hơn giúp ResNet tăng điểm xác thực nhiều hơn ở tập nhỏ và ViT tăng nhiều hơn ở tập đầy đủ.
+Sau sáu epoch, ResNet-20 vượt ViT ở cả chín cặp cùng seed và lượng dữ liệu. Chênh lệch lớn nhất là 25,08 điểm phần trăm ở mức 50\%. Khi học trên 45.000 ảnh, ResNet-20 và ViT đạt độ chính xác kiểm thử lần lượt là 75,60\% và 53,24\%. Trong đối chứng 30 epoch ở seed 0, ResNet tăng điểm xác thực nhiều hơn ở tập nhỏ, còn ViT tăng nhiều hơn ở tập đầy đủ.
+
+Qua ba seed, tỷ lệ đỉnh attention ở hàng cuối biến động mạnh hơn với CLS so với rollout. Ở seed 0, mã vị trí giúp ViT nhận diện tốt hơn trên ảnh nguyên vẹn và làm dự đoán nhạy với thứ tự các mảnh. Hai phép thử bổ sung bằng chứng về cách ViT sử dụng thông tin không gian.
+
+\paragraph{Hướng phát triển.}
+Để tách ảnh hưởng của lượng dữ liệu khỏi số lần cập nhật trọng số, nhóm dự kiến so sánh ba mức dữ liệu với cùng số bước tối ưu. Nhóm cũng sẽ lặp lại thí nghiệm 30 epoch với nhiều seed hơn và thử nhiều hoán vị trên từng checkpoint. Theo hướng của DeiT \citep{touvron2021deit}, nhóm có thể đo riêng tác động của Mixup, CutMix và chưng cất tri thức.
 
 \section*{Hạn chế}
-Phạm vi khảo sát giới hạn ở CIFAR-10, ảnh $32\times32$ và hai mạng khoảng 207 nghìn tham số. Khi giữ sáu epoch, tăng lượng dữ liệu cũng làm số bước cập nhật tăng từ 426 lên 4.224. Hai mô hình dùng bộ tối ưu khác nhau và chỉ được tinh chỉnh trên tập 10\%. Vì vậy, thí nghiệm chưa tách riêng tác động của số ảnh, số bước cập nhật và thuật toán tối ưu.
+Phạm vi khảo sát giới hạn ở CIFAR-10, ảnh $32\times32$ và hai mạng khoảng 207 nghìn tham số. Khi giữ sáu epoch, tăng lượng dữ liệu cũng làm số bước cập nhật tăng từ 426 lên 4.224. Hai mô hình dùng bộ tối ưu khác nhau và chỉ được tinh chỉnh trên tập 10\%. Do đó, chưa thể quy toàn bộ chênh lệch giữa hai mạng cho thiên kiến quy nạp.
 
-Ba seed chính chỉ cung cấp ước lượng ban đầu về độ dao động. Đối chứng 30 epoch chỉ có seed 0 ở hai mức dữ liệu, nên chưa xác định được độ ổn định của mức tăng hay hiệu năng khi hội tụ. Thí nghiệm mã vị trí và 20 ví dụ attention cũng dùng seed 0. Bản đồ attention mô tả cách mô hình trộn thông tin giữa các token. Để xác định một vùng ảnh có gây ra thay đổi dự đoán hay không, cần thử can thiệp như che vùng đó rồi đo lại đầu ra.
+Ba seed dùng chung tập kiểm thử. Nhóm chỉ minh họa attention và Grad-CAM ở seed 0. Để kiểm tra tác động của một vùng ảnh đến dự đoán, cần can thiệp riêng vào vùng đó. Phép thử hiện tại chỉ dùng một hoán vị trên toàn ảnh. Thí nghiệm này, việc bỏ mã vị trí và đối chứng 30 epoch đều chỉ dùng seed 0, nên chưa thể đánh giá độ ổn định của kết quả.
 
 \section*{Đóng góp của thành viên}
-\textbf{Nguyễn Quý Hải Đăng} phụ trách vòng lặp huấn luyện, lưu checkpoint, đánh giá, tổng hợp kết quả, lập ma trận nhầm lẫn và trực quan hóa.
+\noindent\textbf{Nguyễn Quý Hải Đăng} (33.33\%) xây dựng quy trình huấn luyện và đánh giá chung cho hai mô hình. Đăng tổng hợp kết quả, phân tích khả năng khái quát hóa, sai số theo lớp, độ ổn định qua các seed và ảnh hưởng của mã vị trí. Ngoài ra, Đăng thực hiện trực quan hóa bằng Attention Rollout và Grad-CAM, thí nghiệm hoán vị mảnh ảnh.
 
-\textbf{Nguyễn Phúc Gia Bảo} phụ trách dữ liệu và mô hình ResNet.
+\noindent\textbf{Nguyễn Phúc Gia Bảo} (33.33\%) chuẩn bị dữ liệu CIFAR-10, tách tập xác thực cố định và tạo các tập huấn luyện cân bằng theo lớp. Bảo cài đặt các phép tăng cường và chuẩn hóa ảnh, đồng thời xây dựng ResNet-20 với chín khối phần dư và các nhánh tắt không thêm tham số.
 
-\textbf{Lê Minh Chiến} phụ trách mô hình Vision Transformer (ViT).
+\noindent\textbf{Lê Minh Chiến} (33.33\%) xây dựng ViT từ bước nhúng các mảnh ảnh, bổ sung token phân lớp CLS đến bốn tầng encoder sử dụng cơ chế tự chú ý đa đầu. Chiến cài đặt tùy chọn tắt mã vị trí để nhóm so sánh hai phiên bản ViT và bổ sung chức năng trích xuất trọng số attention ở từng tầng để trực quan hóa.
 
-\section*{Sử dụng công cụ AI}
-Nhóm sử dụng AI để hỗ trợ viết và kiểm thử mã chuẩn bị dữ liệu và ResNet, tổng hợp ghi chú, đối chiếu kết quả đã lưu và soạn báo cáo. Các số liệu thực nghiệm lấy từ nhật ký và bảng kết quả của dự án.
 
+\section*{Khai báo sử dụng công cụ AI}
+Nhóm sử dụng AI để hỗ trợ viết và kiểm thử mã, đối chiếu số liệu, thực hiện phép hoán vị mảnh ảnh, vẽ hình và soạn báo cáo. Các số liệu lấy từ log huấn luyện và kết quả đánh giá các checkpoint của dự án.
+
+\clearpage
+\begingroup
+% ACL đặt tiêu đề "References" trực tiếp trong môi trường tài liệu tham khảo.
+\patchcmd{\thebibliography}{References}{\refname}{}{}
+\raggedright
 \bibliography{refs}
+\endgroup
 
+\appendix
+% Hình trải ngang hai cột. Phần giải thích bên dưới giữ bố cục hai cột của ACL.
+\twocolumn[{%
+\section{Ma trận nhầm lẫn trên tập kiểm thử}
+\label{app:confusion}
+\centering
+{\captionsetup{type=figure}
+\includegraphics[width=\textwidth]{figures/confusion_resnet.pdf}
+\caption{ResNet-20 nhầm chó thành mèo 608 lần trong 3.000 lượt phân loại ảnh chó. Đây là lỗi phổ biến nhất của mô hình khi dùng toàn bộ dữ liệu huấn luyện.}
+\label{fig:errors-resnet}\par}
+\medskip
+\captionsetup{type=figure}
+\includegraphics[width=\textwidth]{figures/confusion_vit.pdf}
+\caption{ViT nhầm mèo thành chó 611 lần trong 3.000 lượt phân loại ảnh mèo. Khi dùng toàn bộ dữ liệu huấn luyện, mèo cũng là lớp có recall thấp nhất của ViT.}
+\label{fig:errors-vit}
+}]
+\noindent Mỗi hàng trong Hình~\ref{fig:errors-resnet} và~\ref{fig:errors-vit} gộp dự đoán của ba seed trên cùng 1.000 ảnh kiểm thử của một lớp, tức 3.000 lượt dự đoán.
+\newpage
+\noindent Mỗi ô ghi tỷ lệ phần trăm theo hàng, làm tròn đến một chữ số thập phân. Các ô in đậm trên đường chéo cho biết recall của từng lớp.
+
+\twocolumn[{%
+\section{Bản đồ attention trên 20 ảnh kiểm thử}
+\label{app:attention}
+\centering
+\captionsetup{type=figure}
+\includegraphics[width=\textwidth]{figures/attention_correct.pdf}
+\caption{Mười ảnh ViT nhận đúng. Cột CLS dùng tầng cuối, rollout tổng hợp bốn tầng. Cột phủ ảnh chồng rollout lên ảnh gốc. Mỗi phương pháp giữ nguyên thang màu ở cả hai nhóm.}
+\label{fig:attention-correct}
+}]
+\noindent Với từng lớp, nhóm chọn ảnh có chỉ số nhỏ nhất trong mỗi nhóm ViT dự đoán đúng và sai. Cả hai mạng học trên 45.000 ảnh với seed 0.
+\newpage
+\noindent Cột nhãn thật kèm chỉ số ảnh kiểm thử. Hai cột cuối ghi lớp dự đoán và xác suất tương ứng của từng mô hình. Nhãn dự đoán đúng được in đậm.
+
+\twocolumn[{%
+\section*{Phụ lục \ref{app:attention} (tiếp) \enspace Bản đồ attention trên ảnh ViT nhận sai}
+\centering
+\captionsetup{type=figure}
+\includegraphics[width=\textwidth]{figures/attention_errors.pdf}
+\caption{Mười ảnh ViT nhận sai. Mỗi hàng có cùng nhãn thật với hàng tương ứng trong Hình~\ref{fig:attention-correct}, giúp đối chiếu bản đồ attention giữa hai ảnh cùng lớp.}
+\label{fig:attention-errors}
+}]
+\noindent Ở ảnh 00003, cả hai mô hình đều nhầm máy bay thành tàu. Xác suất của lớp tàu là 67,6\% với ViT và 89,3\% với ResNet.
+\newpage
+\noindent Ở ảnh 00004, ResNet nhận đúng ếch với xác suất 97,4\%, còn ViT dự đoán hươu với xác suất 59,7\% dù đỉnh rollout nằm gần giữa thân ếch.
 \end{document}
-
-
-
-

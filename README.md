@@ -6,16 +6,6 @@ Giai đoạn 5 bổ sung confusion matrix ở cả ba mức dữ liệu, recall 
 
 [Báo cáo LaTeX](reports/final/Nhom15_DeTai03.tex) và [thực nghiệm bổ sung](reports/supplementary/README.md) phân tích biến động theo lớp, seed và kết quả kéo dài huấn luyện đến 30 epoch. Bốn lượt chạy dài chỉ dùng validation ở seed 0. Bảng chính giữ nguyên kết quả test qua ba seed ở 6 epoch.
 
-## Demo giai đoạn 6
-
-Trên Windows, chạy [run_demo.cmd](run_demo.cmd) sau khi cài thư viện và giải nén `stage4-results.zip` vào `runs/`. Có thể mở demo từ thư mục gốc bằng Python của project.
-
-```powershell
-python -m scripts.demo --open
-```
-
-Chọn một trong sáu ảnh mẫu hoặc tải ảnh lên để xem nhãn và xác suất 10 lớp của ViT và ResNet-20. Có thể đổi mức dữ liệu, seed, chuyển giữa attention CLS tầng cuối và rollout, tải kết quả JSON. Demo chạy trên CPU với checkpoint có sẵn, không cần bộ dữ liệu đầy đủ. [Cài đặt, cấu trúc checkpoint và kịch bản trình diễn](demo/README.md).
-
 ## Chạy trên máy cá nhân
 
 Dùng Python 3.13. Nếu đã có môi trường phù hợp, đặt `$projectPython` thành đường dẫn tới Python của môi trường đó. Ví dụ sau tạo một môi trường mới trên Windows bằng PowerShell.
@@ -51,12 +41,18 @@ Nếu máy chủ gốc tải chậm, có thể lưu [bản CIFAR-10 từ MIT Ope
 
 ## Huấn luyện giai đoạn 4 trên Kaggle
 
-1. Tạo một **Dataset riêng tư** trên Kaggle từ [gói đầu vào ZIP](runs/kaggle-input/stage4-kaggle-input.zip). Gói gồm mã nguồn, CIFAR-10 và 11 mảng chỉ số train/validation đã kiểm tra ở giai đoạn 1.
+Sau khi chuẩn bị CIFAR-10, chạy [script đóng gói](kaggle/prepare_input.py) từ thư mục gốc để tạo gói đầu vào.
+
+```powershell
+& $projectPython kaggle/prepare_input.py
+```
+
+1. Tạo một **Dataset riêng tư** trên Kaggle từ `runs/kaggle-input/stage4-kaggle-input.zip`. Gói gồm mã nguồn, CIFAR-10 và 11 mảng chỉ số train/validation đã kiểm tra ở giai đoạn 1.
 2. Import [notebook giai đoạn 4](kaggle/stage4.ipynb), dùng **Add Input** để gắn dataset vừa tạo và bật **Settings → Accelerator → GPU**. Có thể tắt Internet. Notebook tự tìm gói dữ liệu và dùng PyTorch CUDA của Kaggle. [Hướng dẫn Kaggle Notebooks](https://www.kaggle.com/docs/notebooks).
 3. Chọn **Save Version → Save & Run All**. Script chạy 8 lượt tinh chỉnh, chốt cấu hình bằng validation, sau đó chạy 18 lượt chính và 2 lượt ViT tắt positional embedding. Lượt đối chứng dùng ViT cùng seed và cùng tập con trong loạt chính.
 4. Khi notebook báo `Saved /kaggle/working/stage4-results.zip`, tải **`stage4-results.zip`** trong mục **Output** và gửi lại để đánh giá test, tổng hợp trung bình ± độ lệch chuẩn và vẽ đường cong học. ZIP chứa cấu hình đã khóa, log từng epoch và checkpoint tốt nhất/cuối của cả 28 lượt.
 
-Có thể chạy lại cell trong cùng phiên để tiếp tục từ lượt đã lưu xong trong `/kaggle/working/stage4-kaggle`. Trên máy cá nhân, sau khi có dữ liệu CIFAR-10, lệnh `python kaggle/prepare_input.py` tạo lại gói đầu vào tại đường dẫn trên. [Script huấn luyện Kaggle](kaggle/train_stage4.py), [thiết kế thí nghiệm](configs/stage4.json).
+Có thể chạy lại cell trong cùng phiên để tiếp tục từ lượt đã lưu xong trong `/kaggle/working/stage4-kaggle`. [Script huấn luyện Kaggle](kaggle/train_stage4.py), [thiết kế thí nghiệm](configs/stage4.json).
 
 ## Tái lập giai đoạn 4 trên máy cá nhân
 
@@ -83,12 +79,16 @@ Script kiểm tra 18 checkpoint, tính dự đoán trên test và đánh giá tr
 
 [Notebook đối chứng](kaggle/accuracy_audit.ipynb) giữ nguyên mô hình và siêu tham số đã khóa của giai đoạn 4, chạy lâu hơn để kiểm tra ảnh hưởng của ngân sách sáu epoch. Mặc định có **4 lượt: ResNet và ViT, tập 10% và 100%, seed 0, 30 epoch**. Mốc 6/15/30 được lấy từ cùng một lượt huấn luyện, chọn checkpoint theo validation trong từng mốc. [Thiết kế đối chứng](configs/accuracy_audit.json).
 
-1. Tạo Dataset riêng tư trên Kaggle từ [gói đối chứng](runs/kaggle-input/accuracy-audit-input.zip), rồi gắn Dataset vào notebook mới.
+Sau khi chuẩn bị CIFAR-10, chạy [script đóng gói đối chứng](kaggle/prepare_accuracy_input.py) từ thư mục gốc. Chạy lại lệnh này khi thay đổi notebook hoặc mã nguồn.
+
+```powershell
+& $projectPython kaggle/prepare_accuracy_input.py
+```
+
+1. Tạo Dataset riêng tư trên Kaggle từ `runs/kaggle-input/accuracy-audit-input.zip`, rồi gắn Dataset vào notebook mới.
 2. Import notebook, bật GPU trong **Settings → Accelerator**, chọn **Save Version → Save & Run All**. Không cần Internet. Notebook tự kiểm tra gói, chạy bộ kiểm thử và huấn luyện bằng GPU; runner không cho phép huấn luyện CPU/local.
 3. Tải `accuracy-audit-e30-s0-p10-100-results.zip` trong Output. Gói chứa cấu hình, log, best/last checkpoint của từng lượt, bảng đối chiếu validation và đường cong. Tên ZIP thay đổi theo cấu hình.
 
 Có thể đổi `EPOCHS` thành 60/100, `SEEDS` thành `[0, 1, 2]`, hoặc thêm 0.5 vào `FRACTIONS` ở cell cấu hình. Mặc định 4 lượt 30 epoch ước tính khoảng 30–40 phút trên T4 dựa trên log cũ; thời gian thực tế tùy phiên Kaggle. Các lượt đã hoàn thành được giữ khi chạy lại cùng cấu hình trong cùng phiên. Lượt bị ngắt giữa chừng chạy lại từ đầu. ZIP được cập nhật sau từng lượt; bảng và hình tổng hợp xuất khi hoàn thành toàn bộ.
 
-`duration_comparison.csv` ghi riêng điểm Kaggle cũ, điểm tốt nhất trong 6 epoch đầu của lượt mới, điểm tốt nhất trong toàn bộ ngân sách và chênh lệch giữa hai mốc của lượt mới. `validation_progress.csv` ghi các mốc trung gian. `validation_summary.csv` chỉ có SD khi chạy nhiều seed. Đối chứng dùng **validation**, không chấm lại test; một seed chỉ phục vụ chẩn đoán. Learning rate giữ nguyên trong toàn bộ lượt để chỉ thay đổi thời lượng. Muốn kiểm tra scheduler hoặc augmentation cần một đối chứng riêng.
-
-Để đóng gói lại sau khi sửa notebook hoặc mã nguồn, dùng `python kaggle/prepare_accuracy_input.py`. Lệnh này chỉ đóng gói các tệp có sẵn bằng thư viện chuẩn, không nạp PyTorch hay chạy mô hình.
+`duration_comparison.csv` ghi riêng điểm Kaggle cũ, điểm tốt nhất trong 6 epoch đầu của lượt mới, điểm tốt nhất trong toàn bộ ngân sách và chênh lệch giữa hai mốc của lượt mới. `validation_progress.csv` ghi các mốc trung gian. `validation_summary.csv` chỉ có SD khi chạy nhiều seed. Đối chứng dùng **validation**, không chấm lại test. Một seed chỉ phục vụ chẩn đoán. Learning rate giữ nguyên trong toàn bộ lượt để chỉ thay đổi thời lượng. Muốn kiểm tra scheduler hoặc augmentation cần một đối chứng riêng.
