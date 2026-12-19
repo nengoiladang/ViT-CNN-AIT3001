@@ -1,0 +1,8 @@
+{
+  "best_epoch": 5,
+  "best_val_accuracy": 0.4458,
+  "optimizer_steps": 4224,
+  "train_seconds": 136.8880552549997,
+  "validation_seconds": 7.873703425000485,
+  "run_seconds": 144.93727261200002
+}

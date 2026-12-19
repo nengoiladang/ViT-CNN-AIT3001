@@ -1,0 +1,194 @@
+{
+  "passed": true,
+  "source_index_key": "seed_0_p10",
+  "source_index_sha256": "4a3eeb8f045e43ae69a5532f57ead6e7180febbd42e4dd8b2bf7c6c8d0988b7f",
+  "train_seed": 0,
+  "samples_per_class": 2,
+  "class_names": [
+    "airplane",
+    "automobile",
+    "bird",
+    "cat",
+    "deer",
+    "dog",
+    "frog",
+    "horse",
+    "ship",
+    "truck"
+  ],
+  "image_ids": [
+    "train:00005",
+    "train:00013",
+    "train:00018",
+    "train:00022",
+    "train:00026",
+    "train:00051",
+    "train:00077",
+    "train:00084",
+    "train:00153",
+    "train:00161",
+    "train:00162",
+    "train:00183",
+    "train:00187",
+    "train:00203",
+    "train:00206",
+    "train:00216",
+    "train:00349",
+    "train:00492",
+    "train:00511",
+    "train:00768"
+  ],
+  "labels": [
+    1,
+    2,
+    2,
+    6,
+    3,
+    5,
+    0,
+    7,
+    4,
+    8,
+    4,
+    5,
+    6,
+    3,
+    1,
+    8,
+    0,
+    7,
+    9,
+    9
+  ],
+  "indices_sha256": "8ae9ab2ed778e5e36b3207d894e62ad381dd684036221cef04c932b4d175fdef",
+  "preprocessing": "ToTensor and normalization from configs/data.json, with no random augmentation",
+  "normalization_mean": [
+    0.5,
+    0.5,
+    0.5
+  ],
+  "normalization_std": [
+    0.5,
+    0.5,
+    0.5
+  ],
+  "model_args": {
+    "image_size": 32,
+    "patch_size": 4,
+    "in_channels": 3,
+    "num_classes": 10,
+    "embed_dim": 64,
+    "depth": 4,
+    "num_heads": 4,
+    "mlp_dim": 256,
+    "dropout": 0.1,
+    "attention_dropout": 0.0
+  },
+  "trainable_parameters": 208074,
+  "attention": {
+    "patch_size": [
+      4,
+      4
+    ],
+    "patch_shape": [
+      2,
+      64,
+      64
+    ],
+    "logit_shape": [
+      2,
+      10
+    ],
+    "attention_shapes": [
+      [
+        2,
+        4,
+        65,
+        65
+      ],
+      [
+        2,
+        4,
+        65,
+        65
+      ],
+      [
+        2,
+        4,
+        65,
+        65
+      ],
+      [
+        2,
+        4,
+        65,
+        65
+      ]
+    ],
+    "attention_normalized": true,
+    "logits_match_with_attention": true
+  },
+  "finite_gradient_tensors_first_step": 56,
+  "optimizer": {
+    "name": "AdamW",
+    "lr": 0.002,
+    "weight_decay": 0.0
+  },
+  "max_steps": 300,
+  "target_accuracy": 1.0,
+  "target_loss_below": 0.1,
+  "history": [
+    {
+      "step": 0,
+      "loss": 2.3180599212646484,
+      "accuracy": 0.10000000149011612
+    },
+    {
+      "step": 10,
+      "loss": 1.7928035259246826,
+      "accuracy": 0.44999998807907104
+    },
+    {
+      "step": 20,
+      "loss": 1.1316554546356201,
+      "accuracy": 0.6499999761581421
+    },
+    {
+      "step": 30,
+      "loss": 0.6096784472465515,
+      "accuracy": 0.8999999761581421
+    },
+    {
+      "step": 40,
+      "loss": 0.3767929673194885,
+      "accuracy": 0.8999999761581421
+    },
+    {
+      "step": 50,
+      "loss": 0.22849531471729279,
+      "accuracy": 0.949999988079071
+    },
+    {
+      "step": 60,
+      "loss": 0.14982545375823975,
+      "accuracy": 1.0
+    },
+    {
+      "step": 70,
+      "loss": 0.12854839861392975,
+      "accuracy": 0.949999988079071
+    },
+    {
+      "step": 80,
+      "loss": 0.08334671705961227,
+      "accuracy": 1.0
+    }
+  ],
+  "optimizer_steps": 80,
+  "run_seconds": 4.3602056999989145,
+  "runtime": {
+    "torch": "2.14.0+cpu",
+    "device": "cpu",
+    "cpu_threads": 2
+  }
+}

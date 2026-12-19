@@ -43,4 +43,4 @@ Lượt thử dùng Python 3.13.7 và PyTorch 2.14.0+cpu, 4 luồng mỗi tiến
 | Báo cáo mean ± std qua 3 seed, phân tích đường cong và lỗi | Chưa thực hiện loạt 18 lượt. Log thử đã có loss và accuracy train/validation theo epoch. Đường cong của loạt chính, confusion matrix và phân tích lỗi thuộc các giai đoạn sau. |
 | Diễn giải trong phạm vi dữ liệu và ngân sách đã thử | Kết quả ở trên mô tả một seed, một tỷ lệ dữ liệu, ba epoch và hai cấu hình optimizer ban đầu. Cần loạt chính để kết luận ảnh hưởng của lượng dữ liệu. |
 
-[Manifest chia dữ liệu](../data/indices/manifest.json), [số lượng theo lớp](split_counts.csv), [kiểm tra tập chia](split_validation.json), [cách chạy lại](../README.md#chạy-trên-máy-cá-nhân).
+[Manifest chia dữ liệu](../data/indices/manifest.json), [số lượng theo lớp](split_counts.csv), [kiểm tra tập chia](split_validation.json), [cách chạy thử từng mô hình](../README.md#chạy-thử-từng-mô-hình).

@@ -118,6 +118,11 @@ class PrepareDataSafetyTests(unittest.TestCase):
         self.assertEqual(manifest_path.read_bytes(), before_manifest)
         self.assertEqual(self.snapshot_files(), before_files)
 
+    def test_manifest_uses_the_frozen_protocol_line_endings(self):
+        manifest = (self.root / "data/indices/manifest.json").read_bytes()
+        self.assertTrue(manifest.endswith(b"\r\n"))
+        self.assertNotIn(b"\n", manifest.replace(b"\r\n", b""))
+
     def test_same_config_can_be_prepared_again_without_content_changes(self):
         before_files = self.snapshot_files()
         self.run_preparation(self.config)

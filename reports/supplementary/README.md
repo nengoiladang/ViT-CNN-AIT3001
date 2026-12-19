@@ -61,7 +61,7 @@ Khoảng cách thu hẹp ở cả ba seed, song seed 1 chiếm 6,83 trong tổng
 - [Thống kê attention](attention_by_seed.json) dùng cùng 10.000 ảnh kiểm thử cho ba ViT học trên 45.000 ảnh. Với CLS tầng cuối (`direct`) và rollout, `peak_count_by_row` đếm số ảnh có đỉnh ở từng hàng từ trên xuống. Để tính Bảng 5, chia số đếm ở hàng cuối cho tổng của từng nhóm `all`, `correct`, `wrong`. Mỗi ô trong `mean_patch_pct` là trọng số trung bình theo phần trăm trên toàn tập.
 - [Hoán vị mảnh ảnh](patch_permutation.json) dùng 5.000 ảnh xác thực, ba checkpoint ở seed huấn luyện 0 và cùng một hoán vị sinh với seed 42. Mảnh đầu ra ở vị trí `j` lấy từ vị trí `permutation[j]` của ảnh gốc, đánh số theo hàng từ 0. Bảng 6 tính độ chính xác từ `correct_before` và `correct_after`. Số ảnh đổi nhãn dự đoán được đếm riêng trong `changed_predictions`.
 
-Để tái lập các phép đo và hình trong [báo cáo](../final/Nhom15_DeTai03.tex), chạy từ thư mục gốc dự án với CIFAR-10 đã chuẩn bị, checkpoint trong `runs/stage4-kaggle`, dự đoán trong `runs/stage5` và các bảng, bản đồ gốc trong `reports`. Các lệnh này không huấn luyện lại mô hình.
+Trên bản clone mới, [đánh giá các checkpoint](../../README.md#đánh-giá) để tạo `test_evaluation.json` rồi [chạy phân tích lỗi](../../README.md#phân-tích-lỗi-và-attention) để tạo dự đoán trong `runs/stage5/`. Sau đó, chạy các lệnh sau từ thư mục gốc để tái lập các phép đo và hình trong [báo cáo](../final/Nhom15_DeTai03.tex). Các bước này không huấn luyện lại mô hình.
 
 ```sh
 python -m scripts.report_spatial

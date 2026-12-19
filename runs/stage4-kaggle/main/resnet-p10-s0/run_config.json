@@ -1,0 +1,116 @@
+{
+  "model": "CifarResNet",
+  "model_args": {
+    "depth": 20,
+    "width": 14,
+    "num_classes": 10
+  },
+  "optimizer": "SGD",
+  "trainable_parameters": 206776,
+  "class_names": [
+    "airplane",
+    "automobile",
+    "bird",
+    "cat",
+    "deer",
+    "dog",
+    "frog",
+    "horse",
+    "ship",
+    "truck"
+  ],
+  "training_config": {
+    "model": {
+      "depth": 20,
+      "width": 14
+    },
+    "sgd": {
+      "lr": 0.05,
+      "momentum": 0.9,
+      "weight_decay": 0.0001
+    },
+    "fraction": 0.1,
+    "data_seed": 0,
+    "train_seed": 0,
+    "epochs": 6
+  },
+  "data_config": {
+    "dataset": "CIFAR-10",
+    "raw_dir": "data/raw",
+    "indices_dir": "data/indices",
+    "validation_per_class": 500,
+    "split_seed": 42,
+    "data_seeds": [
+      0,
+      1,
+      2
+    ],
+    "fractions": [
+      0.1,
+      0.5,
+      1.0
+    ],
+    "batch_size": 64,
+    "num_workers": 0,
+    "normalization_mean": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "normalization_std": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "crop_padding": 4,
+    "horizontal_flip_probability": 0.5
+  },
+  "index_files": {
+    "seed_0_p10": {
+      "filename": "seed_0_p10.npy",
+      "count": 4500,
+      "sha256": "4a3eeb8f045e43ae69a5532f57ead6e7180febbd42e4dd8b2bf7c6c8d0988b7f",
+      "per_class": {
+        "0": 450,
+        "1": 450,
+        "2": 450,
+        "3": 450,
+        "4": 450,
+        "5": 450,
+        "6": 450,
+        "7": 450,
+        "8": 450,
+        "9": 450
+      }
+    },
+    "validation": {
+      "filename": "validation.npy",
+      "count": 5000,
+      "sha256": "d4ade8ebd1b6a71dd13efd9e267d9f68afc0b4a6cc77507d837a9933e63f57f1",
+      "per_class": {
+        "0": 500,
+        "1": 500,
+        "2": 500,
+        "3": 500,
+        "4": 500,
+        "5": 500,
+        "6": 500,
+        "7": 500,
+        "8": 500,
+        "9": 500
+      }
+    }
+  },
+  "runtime": {
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "python": "3.13.16",
+    "torch": "2.11.0+cu130",
+    "torchvision": "0.26.0+cu130",
+    "numpy": "2.1.3",
+    "pillow": "13.0.0",
+    "device": "cuda",
+    "device_name": "Tesla T4",
+    "cuda_available": true,
+    "cpu_threads": 2
+  }
+}

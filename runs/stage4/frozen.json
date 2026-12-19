@@ -1,0 +1,124 @@
+{
+  "protocol_sha256": "d2230f355a30725e556bf3f88bcb6ba52f023cf988b92580079a9bbd49537d1f",
+  "models": {
+    "resnet": {
+      "model": {
+        "depth": 20,
+        "width": 14
+      },
+      "sgd": {
+        "lr": 0.05,
+        "momentum": 0.9,
+        "weight_decay": 0.0001
+      }
+    },
+    "vit": {
+      "model": {
+        "image_size": 32,
+        "patch_size": 4,
+        "in_channels": 3,
+        "embed_dim": 64,
+        "depth": 4,
+        "num_heads": 4,
+        "mlp_dim": 256,
+        "dropout": 0.1,
+        "attention_dropout": 0.0
+      },
+      "adamw": {
+        "lr": 0.001,
+        "weight_decay": 0.01
+      }
+    }
+  },
+  "candidates": [
+    {
+      "run": "tuning/resnet-1",
+      "model": "resnet",
+      "grid_order": 1,
+      "lr": 0.025,
+      "weight_decay": 0.0001,
+      "best_epoch": 3,
+      "val_accuracy": 0.3142,
+      "val_loss": 1.9276548828125,
+      "optimizer_steps": 213
+    },
+    {
+      "run": "tuning/resnet-2",
+      "model": "resnet",
+      "grid_order": 2,
+      "lr": 0.025,
+      "weight_decay": 0.0005,
+      "best_epoch": 3,
+      "val_accuracy": 0.2972,
+      "val_loss": 1.9022412109375,
+      "optimizer_steps": 213
+    },
+    {
+      "run": "tuning/resnet-3",
+      "model": "resnet",
+      "grid_order": 3,
+      "lr": 0.05,
+      "weight_decay": 0.0001,
+      "best_epoch": 3,
+      "val_accuracy": 0.407,
+      "val_loss": 1.6489486328125,
+      "optimizer_steps": 213
+    },
+    {
+      "run": "tuning/resnet-4",
+      "model": "resnet",
+      "grid_order": 4,
+      "lr": 0.05,
+      "weight_decay": 0.0005,
+      "best_epoch": 3,
+      "val_accuracy": 0.3594,
+      "val_loss": 1.8242087890625,
+      "optimizer_steps": 213
+    },
+    {
+      "run": "tuning/vit-1",
+      "model": "vit",
+      "grid_order": 1,
+      "lr": 0.0003,
+      "weight_decay": 0.01,
+      "best_epoch": 3,
+      "val_accuracy": 0.2558,
+      "val_loss": 1.980962109375,
+      "optimizer_steps": 213
+    },
+    {
+      "run": "tuning/vit-2",
+      "model": "vit",
+      "grid_order": 2,
+      "lr": 0.0003,
+      "weight_decay": 0.05,
+      "best_epoch": 3,
+      "val_accuracy": 0.2556,
+      "val_loss": 1.9813185546875,
+      "optimizer_steps": 213
+    },
+    {
+      "run": "tuning/vit-3",
+      "model": "vit",
+      "grid_order": 3,
+      "lr": 0.001,
+      "weight_decay": 0.01,
+      "best_epoch": 2,
+      "val_accuracy": 0.26,
+      "val_loss": 1.99633359375,
+      "optimizer_steps": 213
+    },
+    {
+      "run": "tuning/vit-4",
+      "model": "vit",
+      "grid_order": 4,
+      "lr": 0.001,
+      "weight_decay": 0.05,
+      "best_epoch": 3,
+      "val_accuracy": 0.2542,
+      "val_loss": 1.99238359375,
+      "optimizer_steps": 213
+    }
+  ],
+  "frozen_utc": "2026-11-24T17:42:39.131417+00:00"
+}

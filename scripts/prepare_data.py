@@ -60,7 +60,10 @@ def main():
                 "split_config": split["config"], "fraction_denominator": len(split["train_pool"]),
                 "index_namespace": summary["index_namespace"], "files": files,
                 "numpy_version": np.__version__, "rng": "numpy.random.default_rng / PCG64"}
-    (folder / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    # The published checkpoint protocol hashes the original CRLF manifest byte for byte.
+    existing_manifest.write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\r\n"
+    )
     (folder / "class_names.json").write_text(json.dumps(train.classes, indent=2) + "\n", encoding="utf-8")
     reports = PROJECT_ROOT / "reports"
     reports.mkdir(exist_ok=True)

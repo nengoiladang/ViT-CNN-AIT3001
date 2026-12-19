@@ -1,0 +1,129 @@
+{
+  "model": "VisionTransformer",
+  "model_args": {
+    "image_size": 32,
+    "patch_size": 4,
+    "in_channels": 3,
+    "embed_dim": 64,
+    "depth": 4,
+    "num_heads": 4,
+    "mlp_dim": 256,
+    "dropout": 0.1,
+    "attention_dropout": 0.0,
+    "num_classes": 10
+  },
+  "optimizer": "AdamW",
+  "trainable_parameters": 208074,
+  "class_names": [
+    "airplane",
+    "automobile",
+    "bird",
+    "cat",
+    "deer",
+    "dog",
+    "frog",
+    "horse",
+    "ship",
+    "truck"
+  ],
+  "training_config": {
+    "model": {
+      "image_size": 32,
+      "patch_size": 4,
+      "in_channels": 3,
+      "embed_dim": 64,
+      "depth": 4,
+      "num_heads": 4,
+      "mlp_dim": 256,
+      "dropout": 0.1,
+      "attention_dropout": 0.0
+    },
+    "adamw": {
+      "lr": 0.001,
+      "weight_decay": 0.05
+    },
+    "fraction": 0.5,
+    "data_seed": 0,
+    "train_seed": 0,
+    "epochs": 6
+  },
+  "data_config": {
+    "dataset": "CIFAR-10",
+    "raw_dir": "data/raw",
+    "indices_dir": "data/indices",
+    "validation_per_class": 500,
+    "split_seed": 42,
+    "data_seeds": [
+      0,
+      1,
+      2
+    ],
+    "fractions": [
+      0.1,
+      0.5,
+      1.0
+    ],
+    "batch_size": 64,
+    "num_workers": 0,
+    "normalization_mean": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "normalization_std": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "crop_padding": 4,
+    "horizontal_flip_probability": 0.5
+  },
+  "index_files": {
+    "seed_0_p50": {
+      "filename": "seed_0_p50.npy",
+      "count": 22500,
+      "sha256": "726c869e0ff14fc6df0c246a609e949d0390f7a23e24ef6b5a6526e23bfbe3e6",
+      "per_class": {
+        "0": 2250,
+        "1": 2250,
+        "2": 2250,
+        "3": 2250,
+        "4": 2250,
+        "5": 2250,
+        "6": 2250,
+        "7": 2250,
+        "8": 2250,
+        "9": 2250
+      }
+    },
+    "validation": {
+      "filename": "validation.npy",
+      "count": 5000,
+      "sha256": "d4ade8ebd1b6a71dd13efd9e267d9f68afc0b4a6cc77507d837a9933e63f57f1",
+      "per_class": {
+        "0": 500,
+        "1": 500,
+        "2": 500,
+        "3": 500,
+        "4": 500,
+        "5": 500,
+        "6": 500,
+        "7": 500,
+        "8": 500,
+        "9": 500
+      }
+    }
+  },
+  "runtime": {
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "python": "3.13.16",
+    "torch": "2.11.0+cu130",
+    "torchvision": "0.26.0+cu130",
+    "numpy": "2.1.3",
+    "pillow": "13.0.0",
+    "device": "cuda",
+    "device_name": "Tesla T4",
+    "cuda_available": true,
+    "cpu_threads": 2
+  }
+}
